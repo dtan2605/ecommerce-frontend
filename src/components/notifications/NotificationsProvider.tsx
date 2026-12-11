@@ -29,7 +29,7 @@ function getHubUrl(): string {
   const base =
     envUrl && !envUrl.includes("gateway:")
       ? envUrl
-      : "http://localhost:5000";
+      : "https://shop-api.minhthu18.id.vn";
   return `${base.replace(/\/$/, "")}/hubs/notifications`;
 }
 

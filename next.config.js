@@ -14,7 +14,7 @@ const nextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/:path*`,
+        destination: `${process.env.NEXT_PUBLIC_API_URL || "https://shop-api.minhthu18.id.vn"}/api/:path*`,
       },
     ];
   },
