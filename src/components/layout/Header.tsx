@@ -1,388 +1,297 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useRef, useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { useCart } from "@/contexts/CartContext";
 import { useNotifications } from "@/components/notifications/NotificationsProvider";
-import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { Icon } from "@/components/ui/Icon";
 import { SearchBar } from "@/components/search/SearchBar";
-import { TierBadge } from "@/components/product/TierBadge";
 import { SEGMENTS, visibleSegmentKeys } from "@/lib/segments";
 
+const POPULAR_KEYWORDS = ["iPhone 15 Pro Max", "MacBook Pro", "Nike Air Max", "Samsung Galaxy S24", "Bàn làm việc"];
+
 export function Header() {
+  const pathname = usePathname();
+  const router = useRouter();
   const { user, logout } = useAuth();
   const { itemCount } = useCart();
-  const { unreadCount: notifUnread, connected } = useNotifications();
+  const { unreadCount: notifUnread } = useNotifications();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const isPlatinum = user?.tier === "Platinum";
   const segmentKeys = visibleSegmentKeys(isPlatinum);
+  const sellerHref = user && (user.role === "seller" || user.role === "admin") ? "/seller/products" : "/register";
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setDropdownOpen(false);
-      }
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const initials = user
-    ? user.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()
-    : "";
+  const navLink = (href: string, label: string, icon: "zap" | "grid" | "tag" | "star" | "shield" | null, extra?: string) => {
+    const active = href === "/products" ? pathname === "/products" : pathname.startsWith(href);
+    return (
+      <Link
+        key={href}
+        href={href}
+        className={cn(
+          "flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-[13px] font-medium transition-colors sm:px-3",
+          active
+            ? "border-primary text-primary"
+            : "border-transparent text-ink-primary hover:text-primary",
+          extra
+        )}
+      >
+        {icon && <Icon name={icon} className="h-4 w-4" />}
+        <span>{label}</span>
+      </Link>
+    );
+  };
+
+  const topLink = "inline-flex items-center gap-1 whitespace-nowrap text-white/95 transition-colors hover:text-white";
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center h-16 gap-4">
-          <Link href="/" className="text-xl font-bold text-primary shrink-0">
-            E-Commerce
-          </Link>
-
-          <div className="hidden md:flex flex-1 justify-center">
-            <SearchBar className="w-full max-w-lg" />
-          </div>
-
-          <div className="hidden md:flex items-center gap-2 shrink-0">
-            {user?.role === "seller" && (
-              <Link href="/seller/products">
-                <Button variant="outline" size="sm" className="border-accent/30 text-accent hover:bg-accent/5">
-                  Kênh bán
-                </Button>
-              </Link>
-            )}
-            {user && (
-              <Link href="/notifications" className="relative p-2 text-text-secondary hover:text-primary rounded-lg hover:bg-surface-100 transition-colors">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                </svg>
-                {notifUnread > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white min-w-[18px] h-[18px]">
-                    {notifUnread > 99 ? "99+" : notifUnread}
-                  </span>
-                )}
-                {connected && notifUnread === 0 && (
-                  <span
-                    className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success border-2 border-white"
-                    title="Đang kết nối trực tiếp"
-                  />
-                )}
-              </Link>
-            )}
-            {user && (
-              <Link href="/wishlist" className="relative p-2 text-text-secondary hover:text-primary rounded-lg hover:bg-surface-100 transition-colors">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                </svg>
-              </Link>
-            )}
-            <Link href="/cart" className="relative p-2 text-text-secondary hover:text-primary rounded-lg hover:bg-surface-100 transition-colors">
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
-              </svg>
-              {itemCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white min-w-[18px] h-[18px]">
-                  {itemCount > 99 ? "99+" : itemCount}
-                </span>
-              )}
+    <header className="bg-gradient-to-b from-[#ee4d2d] to-[#ff7337] text-white">
+      {/* Utility bar */}
+      <div className="hidden border-b border-white/10 md:block">
+        <div className="container-shop flex h-8 items-center justify-between text-xs">
+          <nav className="flex items-center gap-5" aria-label="Liên kết nhanh">
+            <Link href={sellerHref} className={topLink}>
+              Kênh người bán
             </Link>
+            {user?.role === "admin" && (
+              <Link href="/admin" className={topLink}>
+                Quản trị
+              </Link>
+            )}
+            <Link href="/flash-sale" className={topLink}>
+              Flash Sale
+            </Link>
+            <Link href="/products" className={topLink}>
+              Sản phẩm
+            </Link>
+          </nav>
 
+          <nav className="flex items-center gap-5" aria-label="Tài khoản">
             {user ? (
-              <div className="relative" ref={dropdownRef}>
-                <button
-                  onClick={() => setDropdownOpen(!dropdownOpen)}
-                  className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold hover:bg-primary/20 transition-colors cursor-pointer"
-                  title={user.name}
-                >
-                  {initials}
-                </button>
-
-                {dropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50">
-                    <div className="px-4 py-2 border-b border-gray-100">
-                      <p className="text-sm font-medium text-text-primary truncate">{user.name}</p>
-                      <p className="text-xs text-text-secondary truncate">{user.email}</p>
-                      {user.tier && <TierBadge tier={user.tier} className="mt-1" />}
-                    </div>
-                    <Link
-                      href="/profile"
-                      className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-100 hover:text-text-primary"
-                      onClick={() => setDropdownOpen(false)}
-                    >
-                      Tài khoản
-                    </Link>
-                    {user.role === "customer" && (
-                      <Link
-                        href="/orders"
-                        className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-100 hover:text-text-primary"
-                        onClick={() => setDropdownOpen(false)}
-                      >
-                        Đơn hàng
-                      </Link>
-                    )}
-                    {user.role === "seller" && (
-                      <Link
-                        href="/seller/products"
-                        className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-100 hover:text-text-primary"
-                        onClick={() => setDropdownOpen(false)}
-                      >
-                        Kênh bán
-                      </Link>
-                    )}
-                    {user.role === "admin" && (
-                      <>
-                        <Link
-                          href="/admin"
-                          className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-100 hover:text-text-primary"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          Dashboard
-                        </Link>
-                        <Link
-                          href="/admin/users"
-                          className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-100 hover:text-text-primary"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          Người dùng
-                        </Link>
-                        <Link
-                          href="/admin/orders"
-                          className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-100 hover:text-text-primary"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          Đơn hàng
-                        </Link>
-                        <Link
-                          href="/admin/warehouses"
-                          className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-100 hover:text-text-primary"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          Kho hàng
-                        </Link>
-                        <Link
-                          href="/admin/products"
-                          className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-100 hover:text-text-primary"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          Duyệt sản phẩm
-                        </Link>
-                        <Link
-                          href="/admin/categories"
-                          className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-100 hover:text-text-primary"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          Danh mục
-                        </Link>
-                        <Link
-                          href="/admin/brands"
-                          className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-100 hover:text-text-primary"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          Thương hiệu
-                        </Link>
-                        <Link
-                          href="/admin/reviews"
-                          className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-100 hover:text-text-primary"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          Đánh giá
-                        </Link>
-                        <Link
-                          href="/admin/audit-logs"
-                          className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-100 hover:text-text-primary"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          Audit logs
-                        </Link>
-                        <Link
-                          href="/admin/settings"
-                          className="block px-4 py-2 text-sm text-text-secondary hover:bg-surface-100 hover:text-text-primary"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          Cài đặt
-                        </Link>
-                      </>
-                    )}
-                    <div className="border-t border-gray-100 mt-1 pt-1">
-                      <button
-                        onClick={() => { logout(); setDropdownOpen(false); }}
-                        className="block w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-red-50"
-                      >
-                        Đăng xuất
-                      </button>
-                    </div>
-                  </div>
+              <>
+                <Link href="/notifications" className={topLink}>
+                  <Icon name="bell" className="h-3.5 w-3.5" />
+                  Thông báo
+                  {notifUnread > 0 && (
+                    <span className="ml-0.5 rounded-full bg-white px-1.5 text-[10px] font-bold leading-4 text-primary">
+                      {notifUnread > 99 ? "99+" : notifUnread}
+                    </span>
+                  )}
+                </Link>
+                {user.role === "customer" && (
+                  <Link href="/orders" className={topLink}>
+                    Đơn hàng
+                  </Link>
                 )}
-              </div>
+                <Link href="/wishlist" className={topLink}>
+                  Yêu thích
+                </Link>
+                <Link href="/profile" className={cn(topLink, "font-medium")}>
+                  <Icon name="user" className="h-3.5 w-3.5" />
+                  {user.name}
+                </Link>
+                <button type="button" onClick={() => logout()} className={cn(topLink, "cursor-pointer")}>
+                  Đăng xuất
+                </button>
+              </>
             ) : (
               <>
-                <Link href="/login">
-                  <Button variant="ghost" size="sm">Đăng nhập</Button>
+                <Link href="/register" className={cn(topLink, "font-semibold")}>
+                  Đăng ký
                 </Link>
-                <Link href="/register">
-                  <Button size="sm">Đăng ký</Button>
+                <span className="h-3 w-px bg-white/30" />
+                <Link href="/login" className={cn(topLink, "font-semibold")}>
+                  Đăng nhập
                 </Link>
               </>
             )}
-          </div>
-
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden p-2 ml-auto rounded-lg hover:bg-surface-100"
-          >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              {menuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
+          </nav>
         </div>
       </div>
 
-      {/* Khu vực mua sắm nav */}
-      <div className="hidden md:block border-t border-gray-100 bg-surface-50">
-        <div className="max-w-7xl mx-auto px-4 flex items-center gap-1 overflow-x-auto">
-          <Link href="/products" className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-text-secondary hover:text-primary hover:bg-surface-100 rounded-t-lg whitespace-nowrap">
-            Tất cả sản phẩm
+      {/* Main row */}
+      <div className="container-shop flex items-center gap-3 py-3 md:gap-6 md:py-4">
+        <button
+          type="button"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-white/95 transition-colors hover:bg-white/10 md:hidden"
+          aria-label="Mở menu"
+          onClick={() => setMenuOpen((v) => !v)}
+        >
+          <Icon name={menuOpen ? "close" : "menu"} className="h-6 w-6" />
+        </button>
+
+        <Link href="/" className="flex shrink-0 items-center gap-2 text-white" aria-label="E-Commerce - Trang chủ">
+          <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-white/15 md:h-10 md:w-10">
+            <Icon name="cart" className="h-5 w-5 md:h-6 md:w-6" strokeWidth={2} />
+          </span>
+          <span className="text-xl font-bold leading-none tracking-tight md:text-[22px]">E-Commerce</span>
+        </Link>
+
+        <div className="hidden min-w-0 flex-1 flex-col items-center md:flex">
+          <div className="w-full max-w-[640px]">
+            <SearchBar variant="header" />
+          </div>
+          <div className="mt-1.5 flex w-full max-w-[640px] items-center gap-3 overflow-hidden whitespace-nowrap text-[11px] text-white/85">
+            <span className="shrink-0 font-medium text-white/95">Phổ biến:</span>
+            {POPULAR_KEYWORDS.map((kw) => (
+              <Link
+                key={kw}
+                href={`/search?q=${encodeURIComponent(kw)}`}
+                className="shrink-0 transition-colors hover:text-white hover:underline"
+              >
+                {kw}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          <Link
+            href="/cart"
+            aria-label={`Giỏ hàng${itemCount > 0 ? ` (${itemCount} sản phẩm)` : ""}`}
+            className="relative flex h-10 w-10 items-center justify-center rounded-sm text-white transition-colors hover:bg-white/10 md:h-11 md:w-11"
+          >
+            <Icon name="cart" className="h-6 w-6 md:h-7 md:w-7" strokeWidth={1.9} />
+            {itemCount > 0 && (
+              <span className="absolute right-0 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border border-primary bg-white px-1 text-[10px] font-bold leading-none text-primary">
+                {itemCount > 99 ? "99+" : itemCount}
+              </span>
+            )}
           </Link>
-          <span className="text-gray-300">|</span>
-          <Link href="/flash-sale" className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-red-500 hover:bg-surface-100 rounded-t-lg whitespace-nowrap">
-            <span>⚡</span>
-            <span>Flash Sale</span>
-          </Link>
-          <span className="text-gray-300">|</span>
+        </div>
+      </div>
+
+      {/* Mobile search */}
+      <div className="container-shop pb-3 md:hidden">
+        <SearchBar variant="header" placeholder="Tìm sản phẩm, thương hiệu..." />
+      </div>
+
+      {/* Category strip */}
+      <div className="bg-white text-ink-primary shadow-header">
+        <nav className="container-shop no-scrollbar flex items-center overflow-x-auto" aria-label="Danh mục">
+          {navLink("/products", "Tất cả sản phẩm", "grid")}
+          {navLink("/flash-sale", "Flash Sale", "zap", "text-primary [&:not(.border-primary)]:text-primary")}
+          <span className="mx-0.5 h-4 w-px shrink-0 bg-surface-300" />
           {segmentKeys.map((key) => {
             const s = SEGMENTS[key];
             return (
               <Link
                 key={key}
                 href={`/segments/${key}`}
-                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-t-lg whitespace-nowrap transition-colors hover:bg-surface-100 ${s.accentText}`}
+                className={cn(
+                  "flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-[13px] font-medium transition-colors sm:px-3",
+                  pathname.startsWith(`/segments/${key}`)
+                    ? "border-primary text-primary"
+                    : "border-transparent text-ink-primary hover:text-primary"
+                )}
               >
-                <span>{s.icon}</span>
+                <Icon name={s.iconName} className="h-4 w-4" />
                 <span>{s.label}</span>
-                <span className="text-xs text-text-secondary font-normal">{s.priceLabel}</span>
+                <span className="hidden text-[11px] font-normal text-ink-muted lg:inline">{s.priceLabel}</span>
               </Link>
             );
           })}
-        </div>
+        </nav>
       </div>
 
-      <div className={cn("md:hidden border-t border-gray-100 overflow-hidden transition-all duration-250", menuOpen ? "max-h-96" : "max-h-0")}>
-        <div className="px-4 py-3 space-y-1">
-          <div className="mb-3">
-            <SearchBar mobile placeholder="Tìm sản phẩm..." />
-          </div>
-          <Link href="/products" className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-            Tất cả sản phẩm
-          </Link>
-          <Link href="/flash-sale" className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-surface-100 text-red-500" onClick={() => setMenuOpen(false)}>
-            ⚡ Flash Sale
-          </Link>
-          {segmentKeys.map((key) => {
-            const s = SEGMENTS[key];
-            return (
-              <Link key={key} href={`/segments/${key}`} className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-surface-100 ${s.accentText}`} onClick={() => setMenuOpen(false)}>
-                <span>{s.icon}</span>
-                <span>{s.label}</span>
-                <span className="text-xs text-text-secondary font-normal ml-auto">{s.priceLabel}</span>
-              </Link>
-            );
-          })}
-          {user && (
-            <>
-              <Link href="/notifications" className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                </svg>
-                Thông báo {notifUnread > 0 && `(${notifUnread})`}
-              </Link>
-              <Link href="/wishlist" className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                </svg>
-                Yêu thích
-              </Link>
-            </>
-          )}
-          <Link href="/cart" className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
-            </svg>
-            Giỏ hàng {itemCount > 0 && `(${itemCount})`}
-          </Link>
-          {user ? (
-            <>
-              <Link href="/profile" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                Tài khoản
-              </Link>
-              {user.role === "customer" && (
-                <Link href="/orders" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                  Đơn hàng
+      {/* Mobile menu */}
+      {menuOpen && (
+        <div ref={menuRef} className="border-t border-white/15 bg-white text-ink-primary shadow-pop md:hidden">
+          <div className="container-shop space-y-1 py-3">
+            {user ? (
+              <div className="mb-2 flex items-center gap-3 rounded-sm bg-surface-50 px-3 py-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+                  {user.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">{user.name}</p>
+                  <p className="truncate text-xs text-ink-secondary">{user.email}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="mb-2 flex gap-2">
+                <Link
+                  href="/login"
+                  className="flex h-10 flex-1 items-center justify-center rounded-sm bg-primary text-sm font-semibold text-white"
+                >
+                  Đăng nhập
                 </Link>
-              )}
-              {user.role === "seller" && (
-                <Link href="/seller/products" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                  Kênh bán
+                <Link
+                  href="/register"
+                  className="flex h-10 flex-1 items-center justify-center rounded-sm border border-primary text-sm font-semibold text-primary"
+                >
+                  Đăng ký
                 </Link>
-              )}
-              {user.role === "admin" && (
-                <>
-                  <Link href="/admin" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                    Dashboard
-                  </Link>
-                  <Link href="/admin/users" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                    Người dùng
-                  </Link>
-                  <Link href="/admin/orders" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                    Đơn hàng
-                  </Link>
-                  <Link href="/admin/warehouses" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                    Kho hàng
-                  </Link>
-                  <Link href="/admin/products" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                    Duyệt sản phẩm
-                  </Link>
-                  <Link href="/admin/categories" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                    Danh mục
-                  </Link>
-                  <Link href="/admin/brands" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                    Thương hiệu
-                  </Link>
-                  <Link href="/admin/reviews" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                    Đánh giá
-                  </Link>
-                  <Link href="/admin/audit-logs" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                    Audit logs
-                  </Link>
-                  <Link href="/admin/settings" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                    Cài đặt
-                  </Link>
-                </>
-              )}
-              <button onClick={() => { logout(); setMenuOpen(false); }} className="block w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-surface-100">
+              </div>
+            )}
+
+            {[
+              { href: "/products", label: "Tất cả sản phẩm", icon: "grid" as const },
+              { href: "/flash-sale", label: "Flash Sale", icon: "zap" as const },
+              ...segmentKeys.map((key) => ({
+                href: `/segments/${key}`,
+                label: `${SEGMENTS[key].label} · ${SEGMENTS[key].priceLabel}`,
+                icon: SEGMENTS[key].iconName,
+              })),
+              ...(user
+                ? [
+                    ...(user.role === "customer"
+                      ? [{ href: "/orders", label: "Đơn hàng của tôi", icon: "receipt" as const }]
+                      : []),
+                    { href: "/notifications", label: `Thông báo${notifUnread > 0 ? ` (${notifUnread})` : ""}`, icon: "bell" as const },
+                    { href: "/wishlist", label: "Sản phẩm yêu thích", icon: "heart" as const },
+                    { href: "/profile", label: "Tài khoản", icon: "user" as const },
+                    ...(user.role === "seller" || user.role === "admin"
+                      ? [{ href: "/seller/products", label: "Kênh người bán", icon: "store" as const }]
+                      : []),
+                    ...(user.role === "admin"
+                      ? [{ href: "/admin", label: "Quản trị", icon: "dashboard" as const }]
+                      : []),
+                  ]
+                : []),
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm transition-colors hover:bg-surface-100"
+                onClick={() => setMenuOpen(false)}
+              >
+                <Icon name={item.icon} className="h-4.5 w-4.5 h-[18px] w-[18px] text-ink-secondary" />
+                {item.label}
+              </Link>
+            ))}
+            {user && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  logout();
+                }}
+                className="flex w-full items-center gap-3 rounded-sm px-3 py-2.5 text-left text-sm text-primary transition-colors hover:bg-primary-50"
+              >
+                <Icon name="logout" className="h-[18px] w-[18px]" />
                 Đăng xuất
               </button>
-            </>
-          ) : (
-            <>
-              <Link href="/login" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                Đăng nhập
-              </Link>
-              <Link href="/register" className="block px-3 py-2 text-sm rounded-lg hover:bg-surface-100" onClick={() => setMenuOpen(false)}>
-                Đăng ký
-              </Link>
-            </>
-          )}
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </header>
   );
 }

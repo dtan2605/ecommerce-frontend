@@ -63,8 +63,8 @@ export default function SellerPickupAddressPage() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-text-primary mb-1">Địa chỉ lấy hàng</h1>
-      <p className="text-sm text-text-secondary mb-6">
+      <h1 className="text-2xl font-bold text-ink-primary mb-1">Địa chỉ lấy hàng</h1>
+      <p className="text-sm text-ink-secondary mb-6">
         Địa chỉ nơi shipper đến lấy hàng để giao cho người mua.
       </p>
 

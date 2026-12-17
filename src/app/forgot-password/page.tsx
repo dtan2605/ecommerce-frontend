@@ -32,8 +32,8 @@ export default function ForgotPasswordPage() {
     <div className="min-h-[calc(100vh-16rem)] flex items-center justify-center px-4 py-12">
       <Card className="w-full max-w-md p-8">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-text-primary">Quên mật khẩu</h1>
-          <p className="text-sm text-text-secondary mt-1">
+          <h1 className="text-2xl font-bold text-ink-primary">Quên mật khẩu</h1>
+          <p className="text-sm text-ink-secondary mt-1">
             Nhập email để nhận hướng dẫn đặt lại mật khẩu
           </p>
         </div>
@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
         {sent ? (
           <div className="text-center">
             <div className="text-4xl mb-4">✅</div>
-            <p className="text-sm text-text-secondary mb-6">
+            <p className="text-sm text-ink-secondary mb-6">
               Email đặt lại mật khẩu đã được gửi đến <strong>{email}</strong>.
               Vui lòng kiểm tra hộp thư đến và spam.
             </p>
@@ -65,7 +65,7 @@ export default function ForgotPasswordPage() {
           </form>
         )}
 
-        <p className="text-center text-sm text-text-secondary mt-6">
+        <p className="text-center text-sm text-ink-secondary mt-6">
           <Link href="/login" className="text-accent hover:text-accent-600">
             Quay lại đăng nhập
           </Link>

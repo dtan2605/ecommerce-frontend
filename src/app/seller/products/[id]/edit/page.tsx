@@ -200,18 +200,18 @@ export default function EditProductPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-text-primary mb-6">Sửa sản phẩm</h1>
+      <h1 className="text-2xl font-bold text-ink-primary mb-6">Sửa sản phẩm</h1>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <Card className="p-6 space-y-4">
-          <h2 className="font-semibold text-text-primary">Thông tin cơ bản</h2>
+          <h2 className="font-semibold text-ink-primary">Thông tin cơ bản</h2>
 
           <Input label="Tên sản phẩm" value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder="VD: MacBook Pro 14 inch M3 Pro" required />
 
           <div>
-            <label className="block text-sm font-medium text-text-primary mb-1.5">Mô tả ngắn</label>
+            <label className="block text-sm font-medium text-ink-primary mb-1.5">Mô tả ngắn</label>
             <input value={form.shortDescription}
               onChange={(e) => setForm({ ...form, shortDescription: e.target.value })}
               placeholder="VD: Chip M3 Pro - 18GB RAM - 512GB SSD"
@@ -219,7 +219,7 @@ export default function EditProductPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-text-primary mb-1.5">Mô tả chi tiết</label>
+            <label className="block text-sm font-medium text-ink-primary mb-1.5">Mô tả chi tiết</label>
             <textarea value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               rows={4}
@@ -238,7 +238,7 @@ export default function EditProductPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-text-primary mb-1.5">Danh mục</label>
+              <label className="block text-sm font-medium text-ink-primary mb-1.5">Danh mục</label>
               <select value={selectedParentId}
                 onChange={(e) => {
                   const pid = e.target.value;
@@ -256,7 +256,7 @@ export default function EditProductPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-text-primary mb-1.5">Thương hiệu</label>
+              <label className="block text-sm font-medium text-ink-primary mb-1.5">Thương hiệu</label>
               <select value={form.brandId}
                 onChange={(e) => setForm({ ...form, brandId: e.target.value })}
                 className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
@@ -269,7 +269,7 @@ export default function EditProductPage() {
           </div>
           {childCategories.length > 0 && (
             <div>
-              <label className="block text-sm font-medium text-text-primary mb-1.5">Danh mục phụ</label>
+              <label className="block text-sm font-medium text-ink-primary mb-1.5">Danh mục phụ</label>
               <select value={form.categoryId}
                 onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
                 className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
@@ -283,7 +283,7 @@ export default function EditProductPage() {
         </Card>
 
         <Card className="p-6 space-y-4">
-          <h2 className="font-semibold text-text-primary">Hình ảnh & Video</h2>
+          <h2 className="font-semibold text-ink-primary">Hình ảnh & Video</h2>
           <FileUpload label="Ảnh đại diện" value={form.thumbnailUrl}
             onChange={(url) => setForm({ ...form, thumbnailUrl: url })} />
           <MultiFileUpload label="Ảnh gallery" values={galleryUrls}
@@ -293,11 +293,11 @@ export default function EditProductPage() {
         </Card>
 
         <Card className="p-6 space-y-4">
-          <h2 className="font-semibold text-text-primary">Thông số kỹ thuật</h2>
+          <h2 className="font-semibold text-ink-primary">Thông số kỹ thuật</h2>
           <div>
-            <label className="block text-sm font-medium text-text-primary mb-1.5">
+            <label className="block text-sm font-medium text-ink-primary mb-1.5">
               Thông số kỹ thuật
-              <span className="text-xs text-text-secondary ml-2">(nhập theo dạng: CPU: M3 Pro, RAM: 18GB, ...)</span>
+              <span className="text-xs text-ink-secondary ml-2">(nhập theo dạng: CPU: M3 Pro, RAM: 18GB, ...)</span>
             </label>
             <textarea value={form.specsText}
               onChange={(e) => setForm({ ...form, specsText: e.target.value })}
@@ -331,8 +331,8 @@ export default function EditProductPage() {
         <Card className="p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <h2 className="font-semibold text-text-primary">Phân loại / Biến thể</h2>
-              <label className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer">
+              <h2 className="font-semibold text-ink-primary">Phân loại / Biến thể</h2>
+              <label className="flex items-center gap-2 text-sm text-ink-secondary cursor-pointer">
                 <input type="checkbox" checked={hasVariants} onChange={(e) => setHasVariants(e.target.checked)}
                   className="rounded border-gray-300 text-primary focus:ring-primary/30" />
                 Có phân loại

@@ -6,9 +6,11 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { catalogApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { SEGMENTS, visibleSegmentKeys, getSegment } from "@/lib/segments";
-import { formatPrice } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils";
 import { ProductGrid } from "@/components/product/ProductGrid";
-import { Button } from "@/components/ui/Button";
+import { SortBar } from "@/components/product/SortBar";
+import { Pagination } from "@/components/ui/Pagination";
+import { Icon } from "@/components/ui/Icon";
 import {
   FilterSidebar,
   FilterSection,
@@ -18,7 +20,7 @@ import {
   MobileFilterSheet,
   FilterToggleButton,
 } from "@/components/filters/FilterSidebar";
-import type { Category, Brand, ProductListItem, PaginatedResponse, PriceSegment } from "@/types";
+import type { Category, Brand, ProductListItem, PaginatedResponse } from "@/types";
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Mới nhất" },
@@ -29,7 +31,7 @@ const SORT_OPTIONS = [
 
 export default function SegmentPage() {
   return (
-    <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-8" />}>
+    <Suspense fallback={<div className="container-shop py-8" />}>
       <SegmentContent />
     </Suspense>
   );
@@ -64,14 +66,19 @@ function SegmentContent() {
         if (value) p.set(key, value);
         else p.delete(key);
       });
-      if (!Object.prototype.hasOwnProperty.call(updates, "page")) p.set("page", "1");
-      router.push(`/segments/${segmentKey}?${p.toString()}`);
+      if (!Object.prototype.hasOwnProperty.call(updates, "page")) p.delete("page");
+      const qs = p.toString();
+      router.push(qs ? `/segments/${segmentKey}?${qs}` : `/segments/${segmentKey}`);
     },
     [router, searchParams, segmentKey]
   );
 
   useEffect(() => {
     if (!theme) return;
+    if (theme.key === "cao-cap" && !isPlatinum) {
+      setLoading(false);
+      return;
+    }
     const segKey = theme.key;
     let cancelled = false;
     async function load() {
@@ -79,77 +86,97 @@ function SegmentContent() {
       try {
         const prods = await catalogApi.getProducts({ page, categoryId, brandId, segment: segKey, sortBy });
         if (!cancelled) setProducts(prods);
-      } catch (err) {
-        console.error("Failed to load segment products:", err);
+      } catch {
+        if (!cancelled) setProducts(null);
       }
       try {
-        const [cats, brds] = await Promise.all([
-          catalogApi.getCategories(),
-          catalogApi.getBrands(),
-        ]);
+        const [cats, brds] = await Promise.all([catalogApi.getCategories(), catalogApi.getBrands()]);
         if (!cancelled) {
           setCategories(cats);
           setBrands(brds);
         }
-      } catch (err) {
-        console.error("Failed to load filters:", err);
+      } catch {
+        // filter lists keep their previous data
       }
       if (!cancelled) setLoading(false);
     }
     load();
-    return () => { cancelled = true; };
-  }, [theme, page, categoryId, brandId, sortBy]);
+    return () => {
+      cancelled = true;
+    };
+  }, [theme, isPlatinum, page, categoryId, brandId, sortBy]);
 
   if (!theme) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-text-primary mb-2">Không tìm thấy khu vực</h1>
-        <p className="text-text-secondary mb-6">Khu vực mua sắm không hợp lệ.</p>
-        <Link href="/">
-          <Button>Về trang chủ</Button>
-        </Link>
+      <div className="container-shop py-4">
+        <div className="flex flex-col items-center justify-center rounded bg-white px-4 py-16 text-center shadow-card">
+          <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface-100 text-ink-muted">
+            <Icon name="tag" className="h-7 w-7" />
+          </span>
+          <h1 className="text-base font-semibold text-ink-primary">Không tìm thấy khu vực</h1>
+          <p className="mt-1 text-sm text-ink-secondary">Khu vực mua sắm không hợp lệ.</p>
+          <Link
+            href="/"
+            className="mt-5 inline-flex h-9 items-center rounded-sm bg-primary px-5 text-sm font-medium text-white transition-colors hover:bg-primary-600"
+          >
+            Về trang chủ
+          </Link>
+        </div>
       </div>
     );
   }
 
-  const isLuxury = theme.key === "cao-cap";
-
-  if (isLuxury && !isPlatinum) {
+  if (theme.key === "cao-cap" && !isPlatinum) {
     return (
-      <div className="bg-black min-h-[60vh] text-white flex flex-col items-center justify-center text-center px-4 py-16">
-        <span className="text-5xl mb-6">💎</span>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-[0.2em] uppercase">Cao cấp</h1>
-        <span className="w-10 h-px bg-red-600 my-6" />
-        <p className="text-sm text-white/60 max-w-md">
-          Khu vực cao cấp dành riêng cho thành viên <span className="text-white font-semibold">Platinum</span>.
-        </p>
-        <Link href="/profile" className="mt-8">
-          <button className="px-6 py-3 text-sm uppercase tracking-widest text-white border border-white/20 hover:border-red-600 hover:text-red-500 transition-colors">
-            Nâng cấp hạng thành viên
-          </button>
-        </Link>
+      <div className="container-shop py-4">
+        <div className="flex flex-col items-center justify-center rounded bg-white px-4 py-16 text-center shadow-card">
+          <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-zinc-900 text-amber-300">
+            <Icon name="shield" className="h-8 w-8" />
+          </span>
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
+            Khu vực {theme.label}
+          </span>
+          <h1 className="mt-1.5 text-xl font-bold text-ink-primary">Dành riêng cho thành viên Platinum</h1>
+          <p className="mt-2 max-w-md text-sm text-ink-secondary">
+            Khu vực cao cấp tuyển chọn hàng hiệu và dịch vụ cao cấp. Nâng cấp hạng thành viên Platinum để mở khóa
+            toàn bộ bộ sưu tập.
+          </p>
+          <div className="mt-3 inline-flex items-center gap-1.5 rounded-sm bg-zinc-100 px-2.5 py-1 text-xs font-medium text-ink-primary">
+            <Icon name="tag" className="h-3.5 w-3.5" />
+            {theme.priceLabel}
+          </div>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <Link
+              href="/profile"
+              className="inline-flex h-9 items-center rounded-sm bg-primary px-5 text-sm font-medium text-white transition-colors hover:bg-primary-600"
+            >
+              Nâng cấp hạng thành viên
+            </Link>
+            <Link
+              href="/products"
+              className="inline-flex h-9 items-center rounded-sm border border-surface-300 px-5 text-sm font-medium text-ink-primary transition-colors hover:border-primary hover:text-primary"
+            >
+              Tiếp tục mua sắm
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
 
-  if (isLuxury) {
-    return (
-      <LuxuryView
-        products={products}
-        loading={loading}
-        sortBy={sortBy}
-        page={page}
-        theme={theme}
-        onSort={(v) => updateParams({ sortBy: v })}
-        onPage={(p) => updateParams({ page: String(p) })}
-      />
-    );
-  }
+  const activeChips = [
+    ...(categoryId
+      ? [{ key: "categoryId", label: "Danh mục đã chọn", onClear: () => updateParams({ categoryId: undefined }) }]
+      : []),
+    ...(brandId
+      ? [{ key: "brandId", label: "Thương hiệu đã chọn", onClear: () => updateParams({ brandId: undefined }) }]
+      : []),
+  ];
 
   const filterSections = (
     <>
       <FilterSection title="Khu vực mua sắm">
-        <div className="flex flex-col gap-2">
+        <div className="-mx-1">
           {segmentKeys.map((key) => {
             const s = SEGMENTS[key];
             const active = key === theme.key;
@@ -157,13 +184,13 @@ function SegmentContent() {
               <Link
                 key={key}
                 href={`/segments/${key}`}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm border transition-colors ${
-                  active ? `${s.accentBg} ${s.border} font-semibold` : "border-transparent hover:bg-surface-100 text-text-secondary"
+                className={`flex items-center gap-2 rounded-sm px-1 py-1.5 text-[13px] transition-colors ${
+                  active ? "font-medium text-primary" : "text-ink-primary hover:text-primary"
                 }`}
               >
-                <span>{s.icon}</span>
-                <span className={active ? s.accentText : ""}>{s.label}</span>
-                <span className="text-xs text-text-secondary ml-auto">{s.priceLabel}</span>
+                <Icon name={s.iconName} className="h-4 w-4 shrink-0" />
+                <span className="truncate">{s.label}</span>
+                <span className="ml-auto shrink-0 pl-1 text-[11px] text-ink-muted">{s.priceLabel}</span>
               </Link>
             );
           })}
@@ -175,231 +202,113 @@ function SegmentContent() {
       <FilterSection title="Thương hiệu">
         <BrandList brands={brands} selectedId={brandId} onSelect={(id) => updateParams({ brandId: id })} />
       </FilterSection>
-      <ActiveFilters
-        chips={[
-          ...(categoryId ? [{ key: "categoryId", label: "Danh mục đã chọn" }] : []),
-          ...(brandId ? [{ key: "brandId", label: "Thương hiệu đã chọn" }] : []),
-        ]}
-        onClearAll={() => updateParams({ categoryId: undefined, brandId: undefined })}
-      />
     </>
   );
 
   return (
-    <div>
+    <div className="container-shop py-4">
+      <nav className="mb-2.5 flex items-center gap-1.5 text-xs text-ink-secondary" aria-label="Breadcrumb">
+        <Link href="/" className="transition-colors hover:text-primary">
+          Trang chủ
+        </Link>
+        <Icon name="chevron-right" className="h-3 w-3 text-ink-muted" />
+        <span className="text-ink-primary">Khu vực mua sắm</span>
+        <Icon name="chevron-right" className="h-3 w-3 text-ink-muted" />
+        <span className="text-ink-primary">{theme.label}</span>
+      </nav>
+
       {/* Segment hero */}
-      <section className={`bg-gradient-to-br ${theme.gradient} text-white`}>
-        <div className="max-w-7xl mx-auto px-4 py-10 md:py-14">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <span className="text-4xl">{theme.icon}</span>
-                <h1 className="text-3xl md:text-4xl font-bold">{theme.label}</h1>
+      <section className={`rounded border ${theme.border} ${theme.surface} px-5 py-5`}>
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-start gap-3.5">
+            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-card ${theme.accentText}`}>
+              <Icon name={theme.iconName} className="h-6 w-6" />
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-bold text-ink-primary md:text-2xl">{theme.label}</h1>
+                <span className={`rounded-sm px-2 py-0.5 text-[11px] font-semibold ${theme.badgeClass}`}>
+                  {theme.priceLabel}
+                </span>
               </div>
-              <p className="text-white/90 text-base">{theme.slogan} · {theme.priceLabel}</p>
-              <p className="text-white/70 text-sm mt-1">{theme.description}</p>
-            </div>
-            <div className="flex gap-2">
-              {segmentKeys.map((key) => {
-                const s = SEGMENTS[key];
-                const active = key === theme.key;
-                return (
-                  <Link
-                    key={key}
-                    href={`/segments/${key}`}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                      active
-                        ? "bg-white text-gray-900 shadow"
-                        : "bg-white/15 text-white hover:bg-white/25"
-                    }`}
-                  >
-                    {s.icon} {s.label}
-                  </Link>
-                );
-              })}
+              <p className={`mt-0.5 text-sm font-medium ${theme.accentText}`}>{theme.slogan}</p>
+              <p className="mt-0.5 text-[13px] text-ink-secondary">{theme.description}</p>
             </div>
           </div>
-        </div>
-      </section>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex gap-8">
-          <FilterSidebar>{filterSections}</FilterSidebar>
-
-          <MobileFilterSheet open={mobileFilterOpen} onClose={() => setMobileFilterOpen(false)}>
-            {filterSections}
-          </MobileFilterSheet>
-
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between mb-4">
-              <p className="text-sm text-text-secondary">
-                {products ? `${products.total} sản phẩm ${theme.label}` : "Đang tải..."}
-              </p>
-              <div className="flex items-center gap-2">
-                <FilterToggleButton onClick={() => setMobileFilterOpen(true)} />
-                <select
-                  value={sortBy}
-                  onChange={(e) => updateParams({ sortBy: e.target.value })}
-                  className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
-                >
-                  {SORT_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <ProductGrid products={products?.items} loading={loading} />
-
-            {products && products.totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2 mt-8">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={page <= 1}
-                  onClick={() => updateParams({ page: String(page - 1) })}
-                >
-                  Trước
-                </Button>
-                {Array.from({ length: Math.min(products.totalPages, 5) }).map((_, i) => {
-                  const p = i + 1;
-                  return (
-                    <button
-                      key={p}
-                      onClick={() => updateParams({ page: String(p) })}
-                      className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
-                        p === page ? "bg-primary text-white" : "text-text-secondary hover:bg-surface-100"
-                      }`}
-                    >
-                      {p}
-                    </button>
-                  );
-                })}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={page >= products.totalPages}
-                  onClick={() => updateParams({ page: String(page + 1) })}
-                >
-                  Sau
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function LuxuryView({
-  products,
-  loading,
-  sortBy,
-  page,
-  theme,
-  onSort,
-  onPage,
-}: {
-  products: PaginatedResponse<ProductListItem> | null;
-  loading: boolean;
-  sortBy: string;
-  page: number;
-  theme: (typeof SEGMENTS)["cao-cap"];
-  onSort: (v: string) => void;
-  onPage: (p: number) => void;
-}) {
-  const items = products?.items ?? [];
-
-  return (
-    <div className="bg-black text-white min-h-screen">
-      <section className="border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 py-16 md:py-24 text-center">
-          <span className="inline-block w-10 h-px bg-red-600 mb-6" />
-          <h1 className="text-4xl md:text-6xl font-bold tracking-[0.25em] uppercase">{theme.label}</h1>
-          <p className="mt-4 text-xs md:text-sm text-white/50 tracking-[0.3em] uppercase">{theme.slogan}</p>
-        </div>
-      </section>
-
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-8">
-          <p className="text-xs text-white/40 uppercase tracking-widest">
-            {products ? `${products.total} items` : "Loading"}
-          </p>
-          <select
-            value={sortBy}
-            onChange={(e) => onSort(e.target.value)}
-            className="bg-zinc-950 text-white text-xs uppercase tracking-widest border border-white/15 rounded-sm px-3 py-2 focus:outline-none focus:border-red-600"
-          >
-            {SORT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
-        </div>
-
-        {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="aspect-square bg-zinc-900 animate-pulse" />
-            ))}
-          </div>
-        ) : items.length === 0 ? (
-          <p className="text-center text-sm text-white/40 py-20">No products</p>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {items.map((p) => (
-              <Link key={p.id} href={`/products/${p.id}`} className="group">
-                <div className="border border-white/10 bg-zinc-950 hover:border-red-600 transition-colors">
-                  <div className="aspect-square overflow-hidden bg-zinc-900">
-                    <img
-                      src={p.thumbnailUrl || "/placeholder.svg"}
-                      alt={p.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="p-4">
-                    <h3 className="text-sm text-white line-clamp-1">{p.name}</h3>
-                    <p className="mt-2 text-base font-semibold text-red-500">{formatPrice(p.minPrice)}</p>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-
-        {products && products.totalPages > 1 && (
-          <div className="flex items-center justify-center gap-2 mt-12">
-            <button
-              onClick={() => onPage(page - 1)}
-              disabled={page <= 1}
-              className="w-9 h-9 text-sm border border-white/15 hover:border-red-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-            >
-              ‹
-            </button>
-            {Array.from({ length: Math.min(products.totalPages, 5) }).map((_, i) => {
-              const p = i + 1;
+          <div className="flex flex-wrap gap-1.5">
+            {segmentKeys.map((key) => {
+              const s = SEGMENTS[key];
+              const active = key === theme.key;
               return (
-                <button
-                  key={p}
-                  onClick={() => onPage(p)}
-                  className={`w-9 h-9 text-sm border transition-colors ${
-                    p === page ? "border-red-600 text-red-500" : "border-white/15 hover:border-white/40"
+                <Link
+                  key={key}
+                  href={`/segments/${key}`}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-sm border px-3 text-[13px] font-medium transition-colors ${
+                    active
+                      ? "border-transparent bg-primary text-white"
+                      : "border-surface-300 bg-white text-ink-primary hover:border-primary hover:text-primary"
                   }`}
                 >
-                  {p}
-                </button>
+                  <Icon name={s.iconName} className="h-3.5 w-3.5" />
+                  {s.label}
+                </Link>
               );
             })}
-            <button
-              onClick={() => onPage(page + 1)}
-              disabled={page >= products.totalPages}
-              className="w-9 h-9 text-sm border border-white/15 hover:border-red-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-            >
-              ›
-            </button>
           </div>
-        )}
+        </div>
+      </section>
+
+      <div className="mt-3 flex items-start gap-3">
+        <FilterSidebar>{filterSections}</FilterSidebar>
+
+        <MobileFilterSheet open={mobileFilterOpen} onClose={() => setMobileFilterOpen(false)}>
+          {filterSections}
+        </MobileFilterSheet>
+
+        <div className="min-w-0 flex-1">
+          <ActiveFilters
+            chips={activeChips}
+            onClearAll={() => updateParams({ categoryId: undefined, brandId: undefined })}
+          />
+
+          <div className="mb-3 flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <SortBar
+                options={SORT_OPTIONS}
+                value={sortBy}
+                onChange={(value) => updateParams({ sortBy: value })}
+                summary={products ? `${formatNumber(products.total)} sản phẩm ${theme.label}` : undefined}
+              />
+            </div>
+            <FilterToggleButton onClick={() => setMobileFilterOpen(true)} />
+          </div>
+
+          <ProductGrid
+            products={products?.items}
+            loading={loading}
+            emptyTitle={`Chưa có sản phẩm trong khu vực ${theme.label}`}
+            emptyHint={
+              activeChips.length > 0
+                ? "Hãy thử bỏ bớt bộ lọc để xem thêm sản phẩm."
+                : "Các sản phẩm thuộc khoảng giá này sẽ sớm được cập nhật."
+            }
+            emptyAction={
+              activeChips.length > 0
+                ? { label: "Xóa bộ lọc", href: `/segments/${theme.key}` }
+                : { label: "Xem tất cả sản phẩm", href: "/products" }
+            }
+          />
+
+          {products && products.totalPages > 1 && (
+            <Pagination
+              className="mt-5"
+              page={page}
+              totalPages={products.totalPages}
+              onChange={(p) => updateParams({ page: String(p) })}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

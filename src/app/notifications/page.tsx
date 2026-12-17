@@ -99,9 +99,9 @@ export default function NotificationsPage() {
     <div className="max-w-3xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Thông báo</h1>
+          <h1 className="text-2xl font-bold text-ink-primary">Thông báo</h1>
           {unreadCount > 0 && (
-            <p className="text-sm text-text-secondary mt-1">{unreadCount} thông báo chưa đọc</p>
+            <p className="text-sm text-ink-secondary mt-1">{unreadCount} thông báo chưa đọc</p>
           )}
         </div>
         {unreadCount > 0 && (
@@ -119,8 +119,8 @@ export default function NotificationsPage() {
       ) : notifications.length === 0 ? (
         <div className="text-center py-16">
           <div className="text-5xl mb-4">🔔</div>
-          <h2 className="text-lg font-medium text-text-primary mb-2">Không có thông báo</h2>
-          <p className="text-text-secondary">Bạn chưa có thông báo nào.</p>
+          <h2 className="text-lg font-medium text-ink-primary mb-2">Không có thông báo</h2>
+          <p className="text-ink-secondary">Bạn chưa có thông báo nào.</p>
         </div>
       ) : (
         <>
@@ -149,9 +149,9 @@ export default function NotificationsPage() {
                         <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
                       )}
                     </div>
-                    <h3 className="text-sm font-medium text-text-primary">{n.title}</h3>
-                    <p className="text-xs text-text-secondary mt-0.5 line-clamp-2">{n.message}</p>
-                    <span className="text-[11px] text-text-secondary mt-1 block">
+                    <h3 className="text-sm font-medium text-ink-primary">{n.title}</h3>
+                    <p className="text-xs text-ink-secondary mt-0.5 line-clamp-2">{n.message}</p>
+                    <span className="text-[11px] text-ink-secondary mt-1 block">
                       {new Date(n.createdAt).toLocaleDateString("vi-VN", {
                         day: "numeric",
                         month: "numeric",
@@ -177,7 +177,7 @@ export default function NotificationsPage() {
                     )}
                     <button
                       onClick={() => handleDelete(n.id)}
-                      className="text-xs text-text-secondary hover:text-red-500"
+                      className="text-xs text-ink-secondary hover:text-red-500"
                     >
                       Xóa
                     </button>
@@ -197,7 +197,7 @@ export default function NotificationsPage() {
               >
                 Trước
               </Button>
-              <span className="text-sm text-text-secondary">
+              <span className="text-sm text-ink-secondary">
                 Trang {page} / {totalPages}
               </span>
               <Button

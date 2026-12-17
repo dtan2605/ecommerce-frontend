@@ -2,6 +2,7 @@
 
 import { ReactNode, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { Icon } from "@/components/ui/Icon";
 import type { Category, Brand, SearchFacetValue, SearchPriceRangeFacet } from "@/types";
 
 // ─── Shared primitives ─────────────────────────────────────
@@ -9,7 +10,9 @@ import type { Category, Brand, SearchFacetValue, SearchPriceRangeFacet } from "@
 export function FilterSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <h3 className="text-sm font-semibold text-text-primary mb-3">{title}</h3>
+      <h3 className="mb-2 border-b border-surface-100 pb-2 text-[11px] font-bold uppercase tracking-wide text-ink-primary">
+        {title}
+      </h3>
       {children}
     </div>
   );
@@ -28,42 +31,65 @@ export function FilterOption({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
-        "block w-full text-left px-3 py-1.5 text-sm rounded-lg transition-colors",
-        indent && "pl-8",
-        active
-          ? "bg-primary-50 text-primary font-medium"
-          : "text-text-secondary hover:text-text-primary hover:bg-surface-100"
+        "flex w-full items-center gap-2 rounded-sm px-1 py-1.5 text-left text-[13px] leading-snug transition-colors",
+        indent && "pl-6",
+        active ? "text-primary" : "text-ink-primary hover:text-primary"
       )}
     >
-      {children}
+      <span
+        className={cn(
+          "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm border transition-colors",
+          active ? "border-primary bg-primary text-white" : "border-surface-300 bg-white"
+        )}
+      >
+        {active && <Icon name="check" className="h-2.5 w-2.5" strokeWidth={3} />}
+      </span>
+      <span className={cn("min-w-0 flex-1", active && "font-medium")}>{children}</span>
     </button>
   );
 }
 
 export function FilterCount({ count }: { count?: number }) {
   if (count === undefined) return null;
-  return <span className="text-xs text-text-secondary ml-1">({count})</span>;
+  return <span className="ml-auto shrink-0 pl-1 text-xs text-ink-muted">({count})</span>;
 }
 
-export function ActiveFilterChip({
-  label,
-  onClear,
+// ─── Active filter chips ──────────────────────────────────
+
+export function ActiveFilters({
+  chips,
+  onClearAll,
 }: {
-  label: string;
-  onClear: () => void;
+  chips: { key: string; label: string; onClear?: () => void }[];
+  onClearAll: () => void;
 }) {
+  if (chips.length === 0) return null;
   return (
-    <button
-      onClick={onClear}
-      className="flex items-center gap-2 px-3 py-1.5 text-sm bg-primary-50 text-primary rounded-lg"
-    >
-      <span>{label}</span>
-      <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-      </svg>
-    </button>
+    <div className="mb-3 flex flex-wrap items-center gap-2 rounded bg-white px-3 py-2.5 shadow-card">
+      <span className="text-xs font-medium text-ink-secondary">Đã chọn:</span>
+      {chips.map((chip) => (
+        <button
+          key={chip.key}
+          type="button"
+          onClick={chip.onClear ?? onClearAll}
+          className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-primary-200 bg-primary-50 pl-2.5 pr-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary-100"
+        >
+          {chip.label}
+          <Icon name="close" className="h-3.5 w-3.5" />
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={onClearAll}
+        className="ml-auto text-xs font-medium text-ink-secondary underline-offset-2 transition-colors hover:text-primary hover:underline"
+      >
+        Xóa tất cả
+      </button>
+    </div>
   );
 }
 
@@ -104,10 +130,10 @@ export function CategoryTree({ categories, selectedId, onSelect, showAll = true 
   };
 
   return (
-    <div className="space-y-0.5">
+    <div className="-mx-1">
       {showAll && (
         <FilterOption active={!selectedId} onClick={() => onSelect(undefined)}>
-          Tất cả
+          Tất cả danh mục
         </FilterOption>
       )}
       {categories.map((cat) => {
@@ -119,32 +145,35 @@ export function CategoryTree({ categories, selectedId, onSelect, showAll = true 
             <div className="flex items-center gap-0.5">
               {hasChildren ? (
                 <button
+                  type="button"
                   onClick={() => toggle(cat.id)}
-                  aria-label={isOpen ? "Thu gọn" : "Mở rộng"}
-                  className="w-5 h-5 shrink-0 flex items-center justify-center rounded text-text-secondary hover:text-primary transition-colors"
+                  aria-label={isOpen ? "Thu gọn danh mục" : "Mở rộng danh mục"}
+                  aria-expanded={isOpen}
+                  className="flex h-5 w-4 shrink-0 items-center justify-center rounded-sm text-ink-muted transition-colors hover:text-primary"
                 >
-                  <svg
-                    className={cn("w-3 h-3 transition-transform", isOpen && "rotate-90")}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
+                  <Icon
+                    name="chevron-right"
+                    className={cn("h-3 w-3 transition-transform", isOpen && "rotate-90")}
+                  />
                 </button>
               ) : (
-                <span className="w-5 h-5 shrink-0" />
+                <span className="h-5 w-4 shrink-0" />
               )}
-              <div className="flex-1 min-w-0">
+              <div className="min-w-0 flex-1">
                 <FilterOption active={selectedId === cat.id} onClick={() => onSelect(cat.id)}>
                   {cat.name}
                 </FilterOption>
               </div>
             </div>
             {hasChildren && isOpen && (
-              <div className="pl-5">
+              <div>
                 {children.map((child) => (
-                  <FilterOption key={child.id} indent active={selectedId === child.id} onClick={() => onSelect(child.id)}>
+                  <FilterOption
+                    key={child.id}
+                    indent
+                    active={selectedId === child.id}
+                    onClick={() => onSelect(child.id)}
+                  >
                     {child.name}
                   </FilterOption>
                 ))}
@@ -157,7 +186,7 @@ export function CategoryTree({ categories, selectedId, onSelect, showAll = true 
   );
 }
 
-// ─── Brand list ────────────────────────────────────────────
+// ─── Brand list ───────────────────────────────────────────
 
 interface BrandListProps {
   brands: Brand[];
@@ -167,9 +196,9 @@ interface BrandListProps {
 
 export function BrandList({ brands, selectedId, onSelect }: BrandListProps) {
   return (
-    <div className="space-y-0.5">
+    <div className="-mx-1">
       <FilterOption active={!selectedId} onClick={() => onSelect(undefined)}>
-        Tất cả
+        Tất cả thương hiệu
       </FilterOption>
       {brands.map((brand) => (
         <FilterOption key={brand.id} active={selectedId === brand.id} onClick={() => onSelect(brand.id)}>
@@ -190,49 +219,80 @@ interface PriceRangeProps {
 }
 
 export function PriceRangeFilter({ ranges, from, to, onSelect }: PriceRangeProps) {
-  const hasRange = from || to;
+  const [minValue, setMinValue] = useState(from || "");
+  const [maxValue, setMaxValue] = useState(to || "");
 
-  if (ranges && ranges.length > 0) {
-    return (
-      <div className="space-y-0.5">
-        <FilterOption active={!hasRange} onClick={() => onSelect(undefined, undefined)}>
-          Tất cả
-        </FilterOption>
-        {ranges.map((range) => (
-          <FilterOption
-            key={range.label}
-            active={from === String(range.from) && to === (range.to ? String(range.to) : undefined)}
-            onClick={() => onSelect(String(range.from), range.to ? String(range.to) : undefined)}
-          >
-            {range.label}
-            <FilterCount count={range.count} />
-          </FilterOption>
-        ))}
-      </div>
-    );
-  }
+  useEffect(() => {
+    setMinValue(from || "");
+    setMaxValue(to || "");
+  }, [from, to]);
+
+  const apply = () => {
+    const cleanMin = minValue.trim();
+    const cleanMax = maxValue.trim();
+    onSelect(cleanMin || undefined, cleanMax || undefined);
+  };
 
   return (
-    <div className="space-y-2">
-      <input
-        type="number"
-        placeholder="Từ"
-        value={from || ""}
-        onChange={(e) => onSelect(e.target.value || undefined, to)}
-        className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
-      />
-      <input
-        type="number"
-        placeholder="Đến"
-        value={to || ""}
-        onChange={(e) => onSelect(from, e.target.value || undefined)}
-        className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
-      />
+    <div className="space-y-3">
+      {ranges && ranges.length > 0 && (
+        <div className="-mx-1">
+          {ranges.map((range) => {
+            const active =
+              from === String(range.from) && to === (range.to !== undefined ? String(range.to) : undefined);
+            return (
+              <FilterOption
+                key={range.label}
+                active={active}
+                onClick={() => onSelect(String(range.from), range.to !== undefined ? String(range.to) : undefined)}
+              >
+                {range.label}
+                <FilterCount count={range.count} />
+              </FilterOption>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="space-y-2">
+        <div className="flex items-center gap-1.5">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            placeholder="Từ"
+            aria-label="Giá từ"
+            value={minValue}
+            onChange={(e) => setMinValue(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && apply()}
+            className="h-8 w-full min-w-0 rounded-sm border border-surface-300 px-2 text-xs text-ink-primary focus:border-primary focus:outline-none"
+          />
+          <span className="text-ink-muted">-</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            placeholder="Đến"
+            aria-label="Giá đến"
+            value={maxValue}
+            onChange={(e) => setMaxValue(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && apply()}
+            className="h-8 w-full min-w-0 rounded-sm border border-surface-300 px-2 text-xs text-ink-primary focus:border-primary focus:outline-none"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={apply}
+          className="h-8 w-full rounded-sm bg-primary text-xs font-semibold text-white transition-colors hover:bg-primary-600"
+        >
+          Áp dụng
+        </button>
+      </div>
     </div>
   );
 }
 
-// ─── Rating ─────────────────────────────────────────────────
+// ─── Rating ───────────────────────────────────────────────
 
 interface RatingProps {
   ratings?: SearchFacetValue[];
@@ -243,51 +303,32 @@ interface RatingProps {
 export function RatingFilter({ ratings, selected, onSelect }: RatingProps) {
   const options =
     ratings && ratings.length > 0
-      ? ratings.map((r) => ({ value: Number(r.key), count: r.count }))
-      : [4, 3, 2, 1].map((value) => ({ value, count: undefined }));
+      ? ratings.map((r) => ({ value: Number(r.key), count: r.count as number | undefined }))
+      : [5, 4, 3, 2, 1].map((value) => ({ value, count: undefined }));
 
   return (
-    <div className="space-y-0.5">
+    <div className="-mx-1">
       <FilterOption active={!selected} onClick={() => onSelect(undefined)}>
-        Tất cả
+        Tất cả đánh giá
+        <FilterCount />
       </FilterOption>
-      {options.map((opt) => (
-        <FilterOption
-          key={opt.value}
-          active={selected === opt.value}
-          onClick={() => onSelect(opt.value)}
-        >
-          <span className="text-yellow-500">★</span> {opt.value}+
-          <FilterCount count={opt.count} />
-        </FilterOption>
-      ))}
-    </div>
-  );
-}
-
-// ─── Active filters panel ──────────────────────────────────
-
-interface ActiveFiltersProps {
-  chips: { key: string; label: string }[];
-  onClearAll: () => void;
-}
-
-export function ActiveFilters({ chips, onClearAll }: ActiveFiltersProps) {
-  if (chips.length === 0) return null;
-  return (
-    <FilterSection title="Đang lọc">
-      <div className="space-y-1">
-        {chips.map((chip) => (
-          <ActiveFilterChip key={chip.key} label={chip.label} onClear={() => onClearAll()} />
+      {options
+        .filter((opt) => Number.isFinite(opt.value) && opt.value >= 1 && opt.value <= 5)
+        .sort((a, b) => b.value - a.value)
+        .map((opt) => (
+          <FilterOption
+            key={opt.value}
+            active={selected === opt.value}
+            onClick={() => onSelect(selected === opt.value ? undefined : opt.value)}
+          >
+            <span className="inline-flex items-center gap-1">
+              <Icon name="star" filled className="h-3 w-3 text-amber-400" strokeWidth={0} />
+              <span>{opt.value} sao trở lên</span>
+              <FilterCount count={opt.count} />
+            </span>
+          </FilterOption>
         ))}
-        <button
-          onClick={onClearAll}
-          className="text-xs text-text-secondary hover:text-primary"
-        >
-          Xóa bộ lọc
-        </button>
-      </div>
-    </FilterSection>
+    </div>
   );
 }
 
@@ -304,18 +345,30 @@ export function MobileFilterSheet({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 md:hidden">
+    <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Bộ lọc">
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
-      <div className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl p-6 max-h-[70vh] overflow-y-auto animate-slide-up">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold">Bộ lọc</h3>
-          <button onClick={onClose} className="text-text-secondary">
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+      <div className="fixed bottom-0 left-0 right-0 flex max-h-[80vh] animate-slide-up flex-col rounded-t-xl bg-white">
+        <div className="flex items-center justify-between border-b border-surface-100 px-4 py-3">
+          <h3 className="text-base font-semibold">Bộ lọc</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Đóng bộ lọc"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-ink-secondary hover:bg-surface-100"
+          >
+            <Icon name="close" className="h-5 w-5" />
           </button>
         </div>
-        <div className="space-y-4">{children}</div>
+        <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">{children}</div>
+        <div className="border-t border-surface-100 p-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-10 w-full rounded-sm bg-primary text-sm font-semibold text-white"
+          >
+            Xem kết quả
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -324,12 +377,11 @@ export function MobileFilterSheet({
 export function FilterToggleButton({ onClick }: { onClick: () => void }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="md:hidden flex items-center gap-2 text-sm text-text-secondary"
+      className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-surface-300 bg-white px-3 text-sm font-medium text-ink-primary md:hidden"
     >
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-      </svg>
+      <Icon name="filter" className="h-4 w-4" />
       Bộ lọc
     </button>
   );
@@ -338,5 +390,9 @@ export function FilterToggleButton({ onClick }: { onClick: () => void }) {
 // ─── Desktop filter sidebar (composable) ───────────────────
 
 export function FilterSidebar({ children }: { children: ReactNode }) {
-  return <aside className="hidden md:block w-56 shrink-0 space-y-6">{children}</aside>;
+  return (
+    <aside className="hidden w-[200px] shrink-0 md:block">
+      <div className="space-y-4 rounded bg-white p-3 shadow-card">{children}</div>
+    </aside>
+  );
 }

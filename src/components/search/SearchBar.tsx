@@ -3,19 +3,27 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { searchApi } from "@/lib/api";
+import { fallbackAutocomplete } from "@/lib/catalog-search";
+import { Icon } from "@/components/ui/Icon";
 import type { AutocompleteSuggestion } from "@/types";
+
+/** Once the search autocomplete endpoint fails, skip it for the session. */
+let autocompleteServiceDown = false;
 
 interface SearchBarProps {
   className?: string;
   placeholder?: string;
   initialValue?: string;
+  /** "header" sits on the brand-colored header; "default" is for white pages. */
+  variant?: "default" | "header";
   mobile?: boolean;
 }
 
 export function SearchBar({
   className = "",
-  placeholder = "Tìm sản phẩm...",
+  placeholder = "Tìm sản phẩm, thương hiệu...",
   initialValue = "",
+  variant = "header",
   mobile = false,
 }: SearchBarProps) {
   const router = useRouter();
@@ -23,58 +31,77 @@ export function SearchBar({
   const [suggestions, setSuggestions] = useState<AutocompleteSuggestion[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [loading, setLoading] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setQuery(initialValue);
+  }, [initialValue]);
 
   const fetchSuggestions = useCallback(async (q: string) => {
     if (q.trim().length < 2) {
       setSuggestions([]);
+      setLoading(false);
       return;
     }
     setLoading(true);
-    try {
-      const result = await searchApi.autocomplete(q.trim(), 8);
-      setSuggestions(result.suggestions);
-    } catch {
-      setSuggestions([]);
-    } finally {
-      setLoading(false);
+    let remote: AutocompleteSuggestion[] = [];
+    if (!autocompleteServiceDown) {
+      try {
+        const result = await searchApi.autocomplete(q.trim(), 8);
+        remote = result.suggestions || [];
+      } catch {
+        autocompleteServiceDown = true;
+      }
     }
+    if (remote.length > 0) {
+      setSuggestions(remote);
+    } else {
+      try {
+        setSuggestions(await fallbackAutocomplete(q.trim(), 8));
+      } catch {
+        setSuggestions([]);
+      }
+    }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
+    const timer = setTimeout(() => {
       fetchSuggestions(query);
-    }, 300);
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
+    }, 280);
+    return () => clearTimeout(timer);
   }, [query, fetchSuggestions]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node) &&
-        inputRef.current &&
-        !inputRef.current.contains(e.target as Node)
-      ) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setShowDropdown(false);
       }
     }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setShowDropdown(false);
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, []);
+
+  const submit = (raw?: string) => {
+    const q = (raw ?? query).trim();
+    setShowDropdown(false);
+    if (q) {
+      router.push(`/search?q=${encodeURIComponent(q)}`);
+      inputRef.current?.blur();
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setShowDropdown(false);
-    const q = query.trim();
-    if (q) {
-      router.push(`/search?q=${encodeURIComponent(q)}`);
-    }
+    submit();
   };
 
   const handleSuggestionClick = (suggestion: AutocompleteSuggestion) => {
@@ -87,113 +114,102 @@ export function SearchBar({
     }
   };
 
+  const showPanel = showDropdown && query.trim().length >= 2;
+
   return (
-    <div className={`relative ${className}`}>
-      <form onSubmit={handleSubmit} className="relative">
-        <input
-          ref={inputRef}
-          type="text"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setShowDropdown(true);
-          }}
-          onFocus={() => {
-            if (suggestions.length > 0 || query.trim().length >= 2) {
+    <div ref={containerRef} className={`relative ${className}`}>
+      <form
+        onSubmit={handleSubmit}
+        role="search"
+        className={`flex h-10 items-stretch overflow-hidden rounded-sm bg-white transition-shadow ${
+          variant === "default" ? "border border-surface-300 focus-within:border-primary" : ""
+        }`}
+      >
+        <div className="relative min-w-0 flex-1">
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
               setShowDropdown(true);
-            }
-          }}
-          placeholder={placeholder}
-          className={`w-full h-10 pl-10 pr-4 rounded-lg bg-surface-100 border-0 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 ${
-            mobile ? "" : ""
-          }`}
-        />
-        <svg
-          className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-          />
-        </svg>
-        {query && (
-          <button
-            type="button"
-            onClick={() => {
-              setQuery("");
-              setSuggestions([]);
-              setShowDropdown(false);
-              inputRef.current?.focus();
             }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        )}
+            onFocus={() => {
+              if (query.trim().length >= 2) setShowDropdown(true);
+            }}
+            placeholder={placeholder}
+            aria-label="Tìm kiếm sản phẩm"
+            enterKeyHint="search"
+            className="h-full w-full bg-transparent pl-3 pr-8 text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
+          />
+          {query && (
+            <button
+              type="button"
+              aria-label="Xóa từ khóa"
+              onClick={() => {
+                setQuery("");
+                setSuggestions([]);
+                setShowDropdown(false);
+                inputRef.current?.focus();
+              }}
+              className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-100 hover:text-ink-primary"
+            >
+              <Icon name="close" className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+        <button
+          type="submit"
+          aria-label="Tìm kiếm"
+          className="flex shrink-0 items-center justify-center gap-1.5 bg-primary px-3 text-white transition-colors hover:bg-primary-600 sm:px-5"
+        >
+          <Icon name="search" className="h-4.5 w-4.5 h-[18px] w-[18px]" strokeWidth={2.1} />
+          {!mobile && variant === "default" && <span className="hidden text-sm font-medium sm:inline">Tìm kiếm</span>}
+        </button>
       </form>
 
-      {showDropdown && (suggestions.length > 0 || loading) && (
-        <div
-          ref={dropdownRef}
-          className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50 max-h-80 overflow-y-auto"
-        >
-          {loading && (
-            <div className="px-4 py-2 text-sm text-text-secondary">Đang tìm...</div>
+      {showPanel && (
+        <div className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-sm border border-surface-200 bg-white text-ink-primary shadow-pop">
+          {loading && suggestions.length === 0 && (
+            <div className="flex items-center gap-2 px-3 py-2.5 text-sm text-ink-secondary">
+              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-surface-300 border-t-primary" />
+              Đang tìm gợi ý...
+            </div>
           )}
-          {!loading && suggestions.length === 0 && query.trim().length >= 2 && (
-            <div className="px-4 py-2 text-sm text-text-secondary">Không tìm thấy gợi ý</div>
+          {!loading && suggestions.length === 0 && (
+            <div className="px-3 py-2.5 text-sm text-ink-secondary">
+              Không có gợi ý cho &ldquo;{query.trim()}&rdquo;
+            </div>
           )}
           {suggestions.map((s, i) => (
             <button
-              key={`${s.id}-${i}`}
+              key={`${s.id ?? s.text}-${i}`}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => handleSuggestionClick(s)}
-              className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-surface-100 transition-colors text-left"
+              className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm transition-colors hover:bg-surface-50"
             >
-              <svg
-                className="w-4 h-4 text-text-secondary shrink-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-              <span className="text-text-primary truncate">{s.text}</span>
+              <Icon
+                name={s.type === "product" ? "package" : "search"}
+                className="h-4 w-4 shrink-0 text-ink-muted"
+              />
+              <span className="truncate">{s.text}</span>
               {s.type === "product" && (
-                <span className="ml-auto text-xs text-text-secondary shrink-0">Sản phẩm</span>
+                <span className="ml-auto shrink-0 rounded-sm bg-surface-100 px-1.5 py-0.5 text-[11px] text-ink-secondary">
+                  Sản phẩm
+                </span>
               )}
             </button>
           ))}
           {suggestions.length > 0 && (
             <button
-              onClick={handleSubmit}
-              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-primary font-medium hover:bg-surface-100 transition-colors border-t border-gray-100 mt-1 pt-2"
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => submit()}
+              className="flex w-full items-center gap-2 border-t border-surface-100 px-3 py-2.5 text-left text-sm font-medium text-primary transition-colors hover:bg-primary-50"
             >
-              <svg
-                className="w-4 h-4 shrink-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-              Xem tất cả kết quả cho &quot;{query}&quot;
+              <Icon name="search" className="h-4 w-4 shrink-0" />
+              Xem tất cả kết quả cho &ldquo;{query.trim()}&rdquo;
             </button>
           )}
         </div>

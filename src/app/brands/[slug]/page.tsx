@@ -38,9 +38,9 @@ export default function BrandPage() {
       ) : (
         <>
           <div className="mb-6">
-            <h1 className="text-2xl font-bold text-text-primary">{brand?.name}</h1>
+            <h1 className="text-2xl font-bold text-ink-primary">{brand?.name}</h1>
             {brand?.description && (
-              <p className="text-sm text-text-secondary mt-1">{brand.description}</p>
+              <p className="text-sm text-ink-secondary mt-1">{brand.description}</p>
             )}
           </div>
           <ProductGrid products={products} />

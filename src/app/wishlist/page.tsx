@@ -74,10 +74,10 @@ export default function WishlistPage() {
   if (!hasToken) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-8 text-center">
-        <h1 className="text-2xl font-bold text-text-primary mb-6">Sản phẩm yêu thích</h1>
+        <h1 className="text-2xl font-bold text-ink-primary mb-6">Sản phẩm yêu thích</h1>
         <div className="text-5xl mb-4">♡</div>
-        <h2 className="text-lg font-medium text-text-primary mb-2">Vui lòng đăng nhập</h2>
-        <p className="text-text-secondary mb-6">Đăng nhập để xem danh sách yêu thích của bạn</p>
+        <h2 className="text-lg font-medium text-ink-primary mb-2">Vui lòng đăng nhập</h2>
+        <p className="text-ink-secondary mb-6">Đăng nhập để xem danh sách yêu thích của bạn</p>
         <Link href="/login">
           <Button>Đăng nhập</Button>
         </Link>
@@ -100,13 +100,13 @@ export default function WishlistPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-text-primary mb-6">Sản phẩm yêu thích</h1>
+      <h1 className="text-2xl font-bold text-ink-primary mb-6">Sản phẩm yêu thích</h1>
 
       {items.length === 0 ? (
         <div className="text-center py-16">
           <div className="text-5xl mb-4">♡</div>
-          <h2 className="text-lg font-medium text-text-primary mb-2">Chưa có sản phẩm yêu thích</h2>
-          <p className="text-text-secondary mb-6">Hãy thêm sản phẩm bạn quan tâm vào danh sách yêu thích</p>
+          <h2 className="text-lg font-medium text-ink-primary mb-2">Chưa có sản phẩm yêu thích</h2>
+          <p className="text-ink-secondary mb-6">Hãy thêm sản phẩm bạn quan tâm vào danh sách yêu thích</p>
           <Link href="/">
             <Button>Tiếp tục mua sắm</Button>
           </Link>
@@ -133,7 +133,7 @@ export default function WishlistPage() {
                   />
                 </div>
                 <div className="p-3">
-                  <h3 className="text-sm font-medium text-text-primary line-clamp-2 mb-1">
+                  <h3 className="text-sm font-medium text-ink-primary line-clamp-2 mb-1">
                     {item.productName}
                   </h3>
                   <div className="text-base font-bold text-primary">

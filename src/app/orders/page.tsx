@@ -43,7 +43,7 @@ export default function OrdersPage() {
   if (!user) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center">
-        <p className="text-text-secondary mb-4">Vui lòng đăng nhập để xem đơn hàng</p>
+        <p className="text-ink-secondary mb-4">Vui lòng đăng nhập để xem đơn hàng</p>
         <Link href="/login"><Button>Đăng nhập</Button></Link>
       </div>
     );
@@ -62,7 +62,7 @@ export default function OrdersPage() {
               "px-4 py-2 text-sm rounded-lg whitespace-nowrap transition-colors",
               activeTab === tab.value
                 ? "bg-primary text-white"
-                : "bg-surface-100 text-text-secondary hover:bg-surface-200"
+                : "bg-surface-100 text-ink-secondary hover:bg-surface-200"
             )}
           >
             {tab.label}
@@ -78,7 +78,7 @@ export default function OrdersPage() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16">
-          <p className="text-text-secondary">Chưa có đơn hàng nào</p>
+          <p className="text-ink-secondary">Chưa có đơn hàng nào</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -95,7 +95,7 @@ export default function OrdersPage() {
                     {ORDER_STATUS_LABELS[order.status]}
                   </span>
                 </div>
-                <span className="text-xs text-text-secondary">{formatDate(order.createdAt)}</span>
+                <span className="text-xs text-ink-secondary">{formatDate(order.createdAt)}</span>
               </div>
 
               <div className="flex items-center gap-3 overflow-x-auto pb-1">
@@ -107,14 +107,14 @@ export default function OrdersPage() {
                   </div>
                 ))}
                 {order.items.length > 4 && (
-                  <div className="w-14 h-14 rounded-lg bg-surface-100 flex items-center justify-center text-xs text-text-secondary shrink-0">
+                  <div className="w-14 h-14 rounded-lg bg-surface-100 flex items-center justify-center text-xs text-ink-secondary shrink-0">
                     +{order.items.length - 4}
                   </div>
                 )}
               </div>
 
               <div className="flex justify-between items-center mt-3">
-                <span className="text-xs text-text-secondary">
+                <span className="text-xs text-ink-secondary">
                   {order.items.length} sản phẩm
                 </span>
                 <span className="font-semibold text-sm">{formatPrice(order.totalAmount)}</span>

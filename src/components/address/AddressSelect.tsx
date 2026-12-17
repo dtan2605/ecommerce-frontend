@@ -13,7 +13,7 @@ interface AddressSelectProps {
 }
 
 const SELECT_CLASSES = cn(
-  "w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-text-primary placeholder-gray-400",
+  "w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-ink-primary placeholder-gray-400",
   "transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary",
   "border-gray-300 hover:border-gray-400 disabled:bg-gray-50 disabled:cursor-not-allowed"
 );
@@ -39,7 +39,7 @@ export default function AddressSelect({
   return (
     <div className={cn("space-y-3", className)}>
       <div className="space-y-1.5">
-        <label className="block text-sm font-medium text-text-primary">Tỉnh/Thành phố</label>
+        <label className="block text-sm font-medium text-ink-primary">Tỉnh/Thành phố</label>
         <select
           value={province}
           onChange={(e) => {
@@ -58,7 +58,7 @@ export default function AddressSelect({
       </div>
 
       <div className="space-y-1.5">
-        <label className="block text-sm font-medium text-text-primary">Phường/Xã</label>
+        <label className="block text-sm font-medium text-ink-primary">Phường/Xã</label>
         <select
           value={ward}
           onChange={(e) => {

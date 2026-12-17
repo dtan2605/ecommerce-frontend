@@ -51,7 +51,7 @@ export default function AdminReviewsPage() {
       {loading ? (
         <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-20 bg-surface-200 rounded-xl animate-pulse" />)}</div>
       ) : !data || data.items.length === 0 ? (
-        <Card className="p-12 text-center"><p className="text-text-secondary">Không có đánh giá</p></Card>
+        <Card className="p-12 text-center"><p className="text-ink-secondary">Không có đánh giá</p></Card>
       ) : (
         <div className="space-y-3">
           {data.items.map((r) => (
@@ -60,14 +60,14 @@ export default function AdminReviewsPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-yellow-500">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
-                    <span className="text-xs text-text-secondary">{r.customerName}</span>
+                    <span className="text-xs text-ink-secondary">{r.customerName}</span>
                     <span className={r.status === "Reported" ? "text-xs bg-red-50 text-red-600 px-2 py-0.5 rounded-full" :
-                      r.status === "Hidden" ? "text-xs bg-gray-50 text-text-secondary px-2 py-0.5 rounded-full" : ""}>
+                      r.status === "Hidden" ? "text-xs bg-gray-50 text-ink-secondary px-2 py-0.5 rounded-full" : ""}>
                       {r.status === "Reported" ? "Bị báo cáo" : r.status === "Hidden" ? "Đã ẩn" : ""}
                     </span>
                   </div>
-                  <p className="text-sm text-text-primary">{r.content}</p>
-                  <p className="text-xs text-text-secondary mt-1">{formatDate(r.createdAt)}</p>
+                  <p className="text-sm text-ink-primary">{r.content}</p>
+                  <p className="text-xs text-ink-secondary mt-1">{formatDate(r.createdAt)}</p>
                 </div>
                 {r.status !== "Hidden" && (
                   <Button variant="ghost" size="sm" className="text-red-500 shrink-0 ml-3" onClick={() => handleHide(r.id)}>Ẩn</Button>

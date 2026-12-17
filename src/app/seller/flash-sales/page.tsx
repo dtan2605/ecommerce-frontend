@@ -132,7 +132,7 @@ export default function SellerFlashSalesPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold">Flash Sale của tôi</h1>
-          <p className="text-sm text-text-secondary mt-1">Chọn sản phẩm của bạn và đặt giá sốc trong khung giờ nhất định</p>
+          <p className="text-sm text-ink-secondary mt-1">Chọn sản phẩm của bạn và đặt giá sốc trong khung giờ nhất định</p>
         </div>
         <Button onClick={openCreate}>+ Tạo flash sale</Button>
       </div>
@@ -140,7 +140,7 @@ export default function SellerFlashSalesPage() {
       {loading ? (
         <div className="space-y-3">{[...Array(3)].map((_, i) => <div key={i} className="h-24 rounded-xl bg-gray-100 animate-pulse" />)}</div>
       ) : deals.length === 0 ? (
-        <Card className="text-center py-16 text-text-secondary">
+        <Card className="text-center py-16 text-ink-secondary">
           <div className="text-5xl mb-4">⚡</div>
           <p className="text-lg mb-4">Bạn chưa có flash sale nào</p>
           <Button variant="secondary" onClick={openCreate}>Tạo ngay</Button>
@@ -154,14 +154,14 @@ export default function SellerFlashSalesPage() {
                 <p className="font-medium truncate">{deal.product?.name}</p>
                 <div className="flex items-center gap-3 mt-1 text-sm">
                   <span className="text-red-500 font-semibold">{formatPrice(deal.flashPrice)}</span>
-                  <span className="text-text-secondary line-through">{deal.originalPrice ? formatPrice(deal.originalPrice) : ""}</span>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-text-secondary">
+                  <span className="text-ink-secondary line-through">{deal.originalPrice ? formatPrice(deal.originalPrice) : ""}</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-ink-secondary">
                     {deal.state === "active" && "Đang diễn ra"}
                     {deal.state === "upcoming" && "Sắp diễn ra"}
                     {deal.state === "ended" && "Đã kết thúc"}
                   </span>
                 </div>
-                <div className="text-xs text-text-secondary mt-1">
+                <div className="text-xs text-ink-secondary mt-1">
                   Đã bán {deal.soldCount}/{deal.quantity} · {formatDate(deal.startAt)} → {formatDate(deal.endAt)}
                 </div>
               </div>
@@ -178,7 +178,7 @@ export default function SellerFlashSalesPage() {
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? "Sửa flash sale" : "Tạo flash sale"}>
         <div className="space-y-4">
           <div>
-            <label className="text-sm font-medium text-text-primary mb-1 block">Sản phẩm</label>
+            <label className="text-sm font-medium text-ink-primary mb-1 block">Sản phẩm</label>
             <select
               value={form.productId}
               onChange={(e) => onProductChange(e.target.value)}
@@ -194,7 +194,7 @@ export default function SellerFlashSalesPage() {
 
           {productDetail && productDetail.variants.length > 1 && (
             <div>
-              <label className="text-sm font-medium text-text-primary mb-1 block">Phân loại</label>
+              <label className="text-sm font-medium text-ink-primary mb-1 block">Phân loại</label>
               <select
                 value={form.variantId}
                 onChange={(e) => setForm((f) => ({ ...f, variantId: e.target.value }))}
@@ -210,22 +210,22 @@ export default function SellerFlashSalesPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-text-primary mb-1 block">Giá flash (₫)</label>
+              <label className="text-sm font-medium text-ink-primary mb-1 block">Giá flash (₫)</label>
               <Input value={form.flashPrice} onChange={(e) => setForm((f) => ({ ...f, flashPrice: e.target.value }))} type="number" placeholder="0" />
             </div>
             <div>
-              <label className="text-sm font-medium text-text-primary mb-1 block">Số lượng</label>
+              <label className="text-sm font-medium text-ink-primary mb-1 block">Số lượng</label>
               <Input value={form.quantity} onChange={(e) => setForm((f) => ({ ...f, quantity: e.target.value }))} type="number" placeholder="10" />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-text-primary mb-1 block">Bắt đầu</label>
+              <label className="text-sm font-medium text-ink-primary mb-1 block">Bắt đầu</label>
               <Input value={form.startAt} onChange={(e) => setForm((f) => ({ ...f, startAt: e.target.value }))} type="datetime-local" />
             </div>
             <div>
-              <label className="text-sm font-medium text-text-primary mb-1 block">Kết thúc</label>
+              <label className="text-sm font-medium text-ink-primary mb-1 block">Kết thúc</label>
               <Input value={form.endAt} onChange={(e) => setForm((f) => ({ ...f, endAt: e.target.value }))} type="datetime-local" />
             </div>
           </div>

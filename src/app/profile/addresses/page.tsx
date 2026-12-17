@@ -85,14 +85,14 @@ export default function AddressesPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-text-primary mb-6">Tài khoản của tôi</h1>
+      <h1 className="text-2xl font-bold text-ink-primary mb-6">Tài khoản của tôi</h1>
 
       <div className="grid md:grid-cols-[240px_1fr] gap-8">
         <ProfileSidebar />
 
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-text-primary">Sổ địa chỉ</h2>
+            <h2 className="text-lg font-semibold text-ink-primary">Sổ địa chỉ</h2>
             <Button size="sm" onClick={openCreate}>+ Thêm mới</Button>
           </div>
 
@@ -105,7 +105,7 @@ export default function AddressesPage() {
           ) : addresses.length === 0 ? (
             <Card className="p-8 text-center">
               <div className="text-4xl mb-3">📍</div>
-              <p className="text-text-secondary text-sm">Chưa có địa chỉ nào. Thêm địa chỉ giao hàng đầu tiên.</p>
+              <p className="text-ink-secondary text-sm">Chưa có địa chỉ nào. Thêm địa chỉ giao hàng đầu tiên.</p>
             </Card>
           ) : (
             <div className="space-y-3">
@@ -114,15 +114,15 @@ export default function AddressesPage() {
                   <div className="flex items-start justify-between">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="font-medium text-text-primary">{addr.name}</span>
-                        <span className="text-sm text-text-secondary">| {addr.phone}</span>
+                        <span className="font-medium text-ink-primary">{addr.name}</span>
+                        <span className="text-sm text-ink-secondary">| {addr.phone}</span>
                         {addr.isDefault && (
                           <span className="px-2 py-0.5 text-xs font-medium bg-primary-50 text-primary rounded-full">
                             Mặc định
                           </span>
                         )}
                       </div>
-                      <p className="text-sm text-text-secondary">{addr.street}, {addr.ward}, {addr.district}, {addr.city}</p>
+                      <p className="text-sm text-ink-secondary">{addr.street}, {addr.ward}, {addr.district}, {addr.city}</p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <button onClick={() => openEdit(addr)} className="text-sm text-accent hover:text-accent-600">Sửa</button>

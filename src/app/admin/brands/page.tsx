@@ -82,7 +82,7 @@ export default function AdminBrandsPage() {
       {loading ? (
         <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-16 bg-surface-200 rounded-xl animate-pulse" />)}</div>
       ) : brands.length === 0 ? (
-        <Card className="p-12 text-center"><p className="text-text-secondary">Chưa có thương hiệu</p></Card>
+        <Card className="p-12 text-center"><p className="text-ink-secondary">Chưa có thương hiệu</p></Card>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {brands.map((b) => (
@@ -90,7 +90,7 @@ export default function AdminBrandsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-medium">{b.name}</p>
-                  <p className="text-xs text-text-secondary">/{b.slug} - {b.productCount} SP</p>
+                  <p className="text-xs text-ink-secondary">/{b.slug} - {b.productCount} SP</p>
                 </div>
                 <div className="flex gap-2">
                   <Button variant="ghost" size="sm" onClick={() => { setEditing(b); setForm({ name: b.name, slug: b.slug, description: b.description || "", logoUrl: b.logoUrl || "" }); setShowModal(true); }}>Sửa</Button>

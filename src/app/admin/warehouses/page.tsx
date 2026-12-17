@@ -79,7 +79,7 @@ export default function AdminWarehousesPage() {
         <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-20 bg-surface-200 rounded-xl animate-pulse" />)}</div>
       ) : warehouses.length === 0 ? (
         <Card className="p-12 text-center">
-          <p className="text-text-secondary">Chưa có kho hàng nào</p>
+          <p className="text-ink-secondary">Chưa có kho hàng nào</p>
         </Card>
       ) : (
         <div className="space-y-4">
@@ -90,36 +90,36 @@ export default function AdminWarehousesPage() {
                 <div className="flex items-start justify-between mb-4">
                   <div>
                     <h3 className="font-medium">{w.name}</h3>
-                    <p className="text-sm text-text-secondary mt-1">{w.address}</p>
-                    <p className="text-sm text-text-secondary">{w.city}</p>
+                    <p className="text-sm text-ink-secondary mt-1">{w.address}</p>
+                    <p className="text-sm text-ink-secondary">{w.city}</p>
                   </div>
                   <div className="text-right">
                     <span className={cn(
                       "text-xs px-2 py-0.5 rounded-full font-medium",
-                      w.isActive ? "bg-green-50 text-success" : "bg-gray-50 text-text-secondary"
+                      w.isActive ? "bg-green-50 text-success" : "bg-gray-50 text-ink-secondary"
                     )}>
                       {w.isActive ? "Hoạt động" : "Ngưng"}
                     </span>
-                    <p className="text-xs text-text-secondary mt-2">Tạo: {formatDate(w.createdAt)}</p>
+                    <p className="text-xs text-ink-secondary mt-2">Tạo: {formatDate(w.createdAt)}</p>
                   </div>
                 </div>
 
                 <div>
-                  <h4 className="text-sm font-semibold text-text-primary mb-2">
+                  <h4 className="text-sm font-semibold text-ink-primary mb-2">
                     Đơn hàng đang chứa trong kho ({orders.length})
                   </h4>
                   {orders.length === 0 ? (
-                    <p className="text-sm text-text-secondary">Hiện chưa có đơn hàng nào nằm trong kho này.</p>
+                    <p className="text-sm text-ink-secondary">Hiện chưa có đơn hàng nào nằm trong kho này.</p>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="border-b border-gray-100 bg-surface-50">
-                            <th className="text-left px-3 py-2 font-medium text-text-secondary">Mã đơn</th>
-                            <th className="text-left px-3 py-2 font-medium text-text-secondary">Sản phẩm</th>
-                            <th className="text-center px-3 py-2 font-medium text-text-secondary">SL giữ</th>
-                            <th className="text-center px-3 py-2 font-medium text-text-secondary">Trạng thái</th>
-                            <th className="text-right px-3 py-2 font-medium text-text-secondary">Thời gian</th>
+                            <th className="text-left px-3 py-2 font-medium text-ink-secondary">Mã đơn</th>
+                            <th className="text-left px-3 py-2 font-medium text-ink-secondary">Sản phẩm</th>
+                            <th className="text-center px-3 py-2 font-medium text-ink-secondary">SL giữ</th>
+                            <th className="text-center px-3 py-2 font-medium text-ink-secondary">Trạng thái</th>
+                            <th className="text-right px-3 py-2 font-medium text-ink-secondary">Thời gian</th>
                           </tr>
                         </thead>
                         <tbody>

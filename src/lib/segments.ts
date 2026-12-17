@@ -1,17 +1,19 @@
 import type { PriceSegment } from "@/types";
+import type { IconName } from "@/components/ui/Icon";
 
 export interface SegmentTheme {
   key: PriceSegment;
   label: string;
   slogan: string;
   description: string;
-  icon: string;
+  iconName: IconName;
   priceLabel: string;
   badgeClass: string;
-  gradient: string;
   accentText: string;
   accentBg: string;
   border: string;
+  /** Soft tinted surface used for segment headers and filters. */
+  surface: string;
 }
 
 export const SEGMENT_ORDER: PriceSegment[] = ["binh-dan", "trung-binh", "cao-cap"];
@@ -22,39 +24,39 @@ export const SEGMENTS: Record<PriceSegment, SegmentTheme> = {
     label: "Bình dân",
     slogan: "Chọn lọc, thông minh",
     description: "Sản phẩm thiết thực, giá phải chăng cho mọi gia đình",
-    icon: "🌾",
+    iconName: "tag",
     priceLabel: "0 – 20 triệu",
-    badgeClass: "bg-emerald-100 text-emerald-700 border border-emerald-200",
-    gradient: "from-emerald-500 via-green-500 to-teal-400",
-    accentText: "text-emerald-600",
+    badgeClass: "bg-emerald-50 text-emerald-700",
+    accentText: "text-emerald-700",
     accentBg: "bg-emerald-50",
     border: "border-emerald-200",
+    surface: "bg-emerald-50/70",
   },
   "trung-binh": {
     key: "trung-binh",
     label: "Trung bình",
     slogan: "Cân bằng hoàn hảo",
     description: "Chất lượng tốt hơn, trải nghiệm nâng tầm",
-    icon: "⭐",
+    iconName: "star",
     priceLabel: "20 – 60 triệu",
-    badgeClass: "bg-amber-100 text-amber-700 border border-amber-200",
-    gradient: "from-amber-400 via-orange-400 to-orange-300",
-    accentText: "text-amber-600",
+    badgeClass: "bg-amber-50 text-amber-700",
+    accentText: "text-amber-700",
     accentBg: "bg-amber-50",
     border: "border-amber-200",
+    surface: "bg-amber-50/70",
   },
   "cao-cap": {
     key: "cao-cap",
     label: "Cao cấp",
     slogan: "Đẳng cấp & tinh tế",
     description: "Hàng hiệu, sang trọng, dịch vụ đỉnh cao",
-    icon: "💎",
+    iconName: "shield",
     priceLabel: "Trên 60 triệu",
-    badgeClass: "bg-white text-black border border-red-500",
-    gradient: "from-black via-zinc-950 to-red-950",
-    accentText: "text-red-500",
-    accentBg: "bg-white",
-    border: "border-red-500",
+    badgeClass: "bg-zinc-900 text-white",
+    accentText: "text-zinc-900",
+    accentBg: "bg-zinc-100",
+    border: "border-zinc-300",
+    surface: "bg-zinc-100",
   },
 };
 

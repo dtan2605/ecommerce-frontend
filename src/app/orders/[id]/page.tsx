@@ -121,7 +121,7 @@ export default function OrderDetailPage() {
   if (!order) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center">
-        <p className="text-text-secondary mb-4">Không tìm thấy đơn hàng</p>
+        <p className="text-ink-secondary mb-4">Không tìm thấy đơn hàng</p>
         <Link href="/orders"><Button>Quay lại</Button></Link>
       </div>
     );
@@ -140,7 +140,7 @@ export default function OrderDetailPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold">Đơn hàng #{order.orderCode}</h1>
-          <p className="text-text-secondary text-sm mt-1">
+          <p className="text-ink-secondary text-sm mt-1">
             Đặt lúc {formatDate(order.createdAt)}
           </p>
           {connected && (
@@ -159,10 +159,10 @@ export default function OrderDetailPage() {
       <div className="bg-white rounded-xl border border-gray-100 p-5 mb-4">
         <h2 className="font-semibold mb-2">Địa chỉ giao hàng</h2>
         <p className="text-sm">{order.customerName}</p>
-        <p className="text-sm text-text-secondary">{order.customerPhone}</p>
-        <p className="text-sm text-text-secondary">{order.shippingAddress}</p>
+        <p className="text-sm text-ink-secondary">{order.customerPhone}</p>
+        <p className="text-sm text-ink-secondary">{order.shippingAddress}</p>
         {order.note && (
-          <p className="text-sm text-text-secondary mt-2">
+          <p className="text-sm text-ink-secondary mt-2">
             <span className="font-medium">Ghi chú:</span> {order.note}
           </p>
         )}
@@ -181,7 +181,7 @@ export default function OrderDetailPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium">{item.productName}</p>
-                <p className="text-xs text-text-secondary mt-0.5">
+                <p className="text-xs text-ink-secondary mt-0.5">
                   SL: {item.quantity} x {formatPrice(item.unitPrice)}
                 </p>
               </div>
@@ -195,21 +195,21 @@ export default function OrderDetailPage() {
       <div className="bg-white rounded-xl border border-gray-100 p-5 mb-6">
         <div className="space-y-1.5 text-sm">
           <div className="flex justify-between">
-            <span className="text-text-secondary">Tạm tính</span>
+            <span className="text-ink-secondary">Tạm tính</span>
             <span>{formatPrice(order.subtotal)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-text-secondary">Phí vận chuyển</span>
+            <span className="text-ink-secondary">Phí vận chuyển</span>
             <span>{formatPrice(order.shippingFee)}</span>
           </div>
           {order.discountAmount ? (
             <div className="flex justify-between">
-              <span className="text-text-secondary">Giảm giá</span>
+              <span className="text-ink-secondary">Giảm giá</span>
               <span className="text-success">-{formatPrice(order.discountAmount)}</span>
             </div>
           ) : null}
           <div className="flex justify-between">
-            <span className="text-text-secondary">Thuế</span>
+            <span className="text-ink-secondary">Thuế</span>
             <span>{formatPrice(order.taxAmount)}</span>
           </div>
           <hr className="border-gray-100" />
@@ -242,7 +242,7 @@ export default function OrderDetailPage() {
       {reviewWindowOpen && !myReview && (
         <div className="bg-white rounded-xl border border-gray-100 p-5 mb-4">
           <h2 className="font-semibold mb-1">Đánh giá đơn hàng</h2>
-          <p className="text-xs text-text-secondary mb-4">
+          <p className="text-xs text-ink-secondary mb-4">
             Hãy đánh giá trong vòng {REVIEW_WINDOW_DAYS} ngày kể từ khi nhận hàng. Nếu không đánh giá,
             hệ thống sẽ tự ghi nhận 5 sao.
           </p>
@@ -258,7 +258,7 @@ export default function OrderDetailPage() {
                 <span className={star <= rating ? "text-yellow-500" : "text-gray-200"}>★</span>
               </button>
             ))}
-            <span className="ml-2 text-sm text-text-secondary">{RATING_LABELS[rating]}</span>
+            <span className="ml-2 text-sm text-ink-secondary">{RATING_LABELS[rating]}</span>
           </div>
           <textarea
             value={content}
@@ -298,7 +298,7 @@ export default function OrderDetailPage() {
             {[1, 2, 3, 4, 5].map((star) => (
               <span key={star} className={cn("text-lg", star <= myReview.rating ? "text-yellow-500" : "text-gray-200")}>★</span>
             ))}
-            <span className="ml-2 text-sm text-text-secondary">{RATING_LABELS[myReview.rating]}</span>
+            <span className="ml-2 text-sm text-ink-secondary">{RATING_LABELS[myReview.rating]}</span>
           </div>
           {myReview.content && <p className="text-sm">{myReview.content}</p>}
           {myReview.images?.length > 0 && (

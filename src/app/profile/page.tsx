@@ -53,7 +53,7 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-text-primary mb-6">Tài khoản của tôi</h1>
+      <h1 className="text-2xl font-bold text-ink-primary mb-6">Tài khoản của tôi</h1>
 
       <div className="grid md:grid-cols-[240px_1fr] gap-8">
         <ProfileSidebar />
@@ -66,8 +66,8 @@ export default function ProfilePage() {
                 {initials}
               </div>
               <div>
-                <h2 className="text-lg font-semibold text-text-primary">{user.name}</h2>
-                <p className="text-sm text-text-secondary">{user.email}</p>
+                <h2 className="text-lg font-semibold text-ink-primary">{user.name}</h2>
+                <p className="text-sm text-ink-secondary">{user.email}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
                     {ROLE_LABELS[user.role] || user.role}
@@ -88,8 +88,8 @@ export default function ProfilePage() {
             <Card className="p-6 border-accent/20">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold text-text-primary">Kênh bán hàng</h2>
-                  <p className="text-sm text-text-secondary mt-1">
+                  <h2 className="text-lg font-semibold text-ink-primary">Kênh bán hàng</h2>
+                  <p className="text-sm text-ink-secondary mt-1">
                     Quản lý đơn hàng, sản phẩm và tồn kho
                   </p>
                 </div>
@@ -102,7 +102,7 @@ export default function ProfilePage() {
 
           {/* Edit profile */}
           <Card className="p-6">
-            <h2 className="text-lg font-semibold text-text-primary mb-6">Chỉnh sửa hồ sơ</h2>
+            <h2 className="text-lg font-semibold text-ink-primary mb-6">Chỉnh sửa hồ sơ</h2>
             <form onSubmit={handleSave} className="space-y-4 max-w-md">
               <Input label="Email" value={user.email} disabled helperText="Email không thể thay đổi" />
               <Input label="Họ tên" value={form.name}

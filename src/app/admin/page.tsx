@@ -61,7 +61,7 @@ export default function AdminDashboardPage() {
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
             {stats.map((s) => (
               <Card key={s.label} className="p-4">
-                <p className="text-sm text-text-secondary mb-1">{s.label}</p>
+                <p className="text-sm text-ink-secondary mb-1">{s.label}</p>
                 <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
               </Card>
             ))}
@@ -73,7 +73,7 @@ export default function AdminDashboardPage() {
               <div className="space-y-2">
                 {revenue.slice(0, 14).map((r) => (
                   <div key={r.date} className="flex items-center justify-between text-sm">
-                    <span className="text-text-secondary">{new Date(r.date).toLocaleDateString("vi-VN")}</span>
+                    <span className="text-ink-secondary">{new Date(r.date).toLocaleDateString("vi-VN")}</span>
                     <span className="font-medium">{formatPrice(r.revenue)}</span>
                   </div>
                 ))}
@@ -87,7 +87,7 @@ export default function AdminDashboardPage() {
               <div className="space-y-2">
                 {dashboard.recentOrders.map((o) => (
                   <div key={o.id} className="flex items-center justify-between text-sm py-1">
-                    <span className="text-text-secondary">{o.orderCode}</span>
+                    <span className="text-ink-secondary">{o.orderCode}</span>
                     <span>{formatPrice(o.totalAmount)}</span>
                   </div>
                 ))}

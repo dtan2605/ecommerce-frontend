@@ -97,7 +97,7 @@ export default function AdminCategoriesPage() {
       {loading ? (
         <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-16 bg-surface-200 rounded-xl animate-pulse" />)}</div>
       ) : categories.length === 0 ? (
-        <Card className="p-12 text-center"><p className="text-text-secondary">Chưa có danh mục</p></Card>
+        <Card className="p-12 text-center"><p className="text-ink-secondary">Chưa có danh mục</p></Card>
       ) : (
         <div className="space-y-2">
           {categories.map((cat) => (
@@ -107,7 +107,7 @@ export default function AdminCategoriesPage() {
                   <span className="w-9 h-9 rounded-lg bg-surface-100 flex items-center justify-center text-xl">{cat.icon || "📦"}</span>
                   <div>
                     <p className="font-medium">{cat.name}</p>
-                    <p className="text-xs text-text-secondary">/{cat.slug} - {cat.productCount} SP</p>
+                    <p className="text-xs text-ink-secondary">/{cat.slug} - {cat.productCount} SP</p>
                   </div>
                 </div>
                 <div className="flex gap-2">
@@ -147,7 +147,7 @@ export default function AdminCategoriesPage() {
                 onClick={() => setForm({ ...form, icon: "" })}
                 className={cn(
                   "h-9 px-2 rounded-lg text-xs flex items-center justify-center transition-colors",
-                  !form.icon ? "bg-primary text-white" : "bg-surface-100 hover:bg-surface-200 text-text-secondary"
+                  !form.icon ? "bg-primary text-white" : "bg-surface-100 hover:bg-surface-200 text-ink-secondary"
                 )}
               >
                 Không có

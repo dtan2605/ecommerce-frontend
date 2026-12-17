@@ -12,8 +12,8 @@ export default function PaymentCancelPage() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
         </svg>
       </div>
-      <h1 className="text-2xl font-bold text-text-primary mb-2">Thanh toán bị hủy</h1>
-      <p className="text-text-secondary mb-8">
+      <h1 className="text-2xl font-bold text-ink-primary mb-2">Thanh toán bị hủy</h1>
+      <p className="text-ink-secondary mb-8">
         Bạn đã hủy thanh toán. Đơn hàng chưa được tạo.
       </p>
       <div className="flex items-center justify-center gap-4">

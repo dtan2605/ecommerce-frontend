@@ -12,9 +12,9 @@ export function Card({ children, className, padding = true, hover = false }: Car
   return (
     <div
       className={cn(
-        "bg-white rounded-xl border border-gray-100 shadow-sm",
+        "rounded bg-white shadow-card",
         padding && "p-4",
-        hover && "hover:shadow-md hover:border-gray-200 transition-all duration-200",
+        hover && "transition-shadow duration-200 hover:shadow-card-hover",
         className
       )}
     >

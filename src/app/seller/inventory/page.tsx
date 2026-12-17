@@ -163,7 +163,7 @@ export default function SellerInventoryPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-text-primary">Quản lý tồn kho</h1>
+        <h1 className="text-2xl font-bold text-ink-primary">Quản lý tồn kho</h1>
         <Link href="/seller/products">
           <Button variant="outline" size="sm">Quản lý sản phẩm</Button>
         </Link>
@@ -184,7 +184,7 @@ export default function SellerInventoryPage() {
               "px-4 py-2 text-sm rounded-lg whitespace-nowrap transition-colors",
               tab === t.value
                 ? "bg-primary text-white"
-                : "bg-surface-100 text-text-secondary hover:bg-surface-200"
+                : "bg-surface-100 text-ink-secondary hover:bg-surface-200"
             )}
           >
             {t.label}
@@ -202,12 +202,12 @@ export default function SellerInventoryPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100 bg-surface-50">
-                  <th className="text-left px-4 py-3 font-medium text-text-secondary">Sản phẩm</th>
-                  <th className="text-center px-4 py-3 font-medium text-text-secondary">Tồn</th>
-                  <th className="text-center px-4 py-3 font-medium text-text-secondary">Đã giữ</th>
-                  <th className="text-center px-4 py-3 font-medium text-text-secondary">Khả dụng</th>
-                  <th className="text-center px-4 py-3 font-medium text-text-secondary">Ngưỡng</th>
-                  <th className="text-right px-4 py-3 font-medium text-text-secondary">Kho</th>
+                  <th className="text-left px-4 py-3 font-medium text-ink-secondary">Sản phẩm</th>
+                  <th className="text-center px-4 py-3 font-medium text-ink-secondary">Tồn</th>
+                  <th className="text-center px-4 py-3 font-medium text-ink-secondary">Đã giữ</th>
+                  <th className="text-center px-4 py-3 font-medium text-ink-secondary">Khả dụng</th>
+                  <th className="text-center px-4 py-3 font-medium text-ink-secondary">Ngưỡng</th>
+                  <th className="text-right px-4 py-3 font-medium text-ink-secondary">Kho</th>
                 </tr>
               </thead>
               <tbody>
@@ -217,7 +217,7 @@ export default function SellerInventoryPage() {
                     return (
                       <tr key={product.id} className="border-b border-gray-50">
                         <td className="px-4 py-3">{product.name}</td>
-                        <td colSpan={5} className="px-4 py-3 text-center text-text-secondary">Chưa có dữ liệu</td>
+                        <td colSpan={5} className="px-4 py-3 text-center text-ink-secondary">Chưa có dữ liệu</td>
                       </tr>
                     );
                   }
@@ -280,7 +280,7 @@ export default function SellerInventoryPage() {
       ) : tab === "adjust" ? (
         <Card className="p-6 max-w-lg">
           <h3 className="font-semibold mb-4">Điều chỉnh tồn kho</h3>
-          <p className="text-sm text-text-secondary mb-4">Nhập số dương để thêm, số âm để bớt.</p>
+          <p className="text-sm text-ink-secondary mb-4">Nhập số dương để thêm, số âm để bớt.</p>
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium mb-1">Sản phẩm</label>
@@ -352,7 +352,7 @@ export default function SellerInventoryPage() {
 
           {lowStockItems.length === 0 ? (
             <Card className="p-12 text-center">
-              <p className="text-text-secondary">Không có sản phẩm nào tồn thấp</p>
+              <p className="text-ink-secondary">Không có sản phẩm nào tồn thấp</p>
             </Card>
           ) : (
             lowStockItems.map((item, idx) => (
@@ -360,11 +360,11 @@ export default function SellerInventoryPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-medium text-sm">{products.find((p) => p.id === item.productId)?.name ?? item.productId}</p>
-                    <p className="text-xs text-text-secondary">Kho: {item.warehouseName}</p>
+                    <p className="text-xs text-ink-secondary">Kho: {item.warehouseName}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-medium text-red-500">{item.currentStock}</p>
-                    <p className="text-xs text-text-secondary">Ngưỡng: {item.threshold}</p>
+                    <p className="text-xs text-ink-secondary">Ngưỡng: {item.threshold}</p>
                   </div>
                 </div>
               </Card>
@@ -375,7 +375,7 @@ export default function SellerInventoryPage() {
         <div className="space-y-2">
           {movements.length === 0 ? (
             <Card className="p-12 text-center">
-              <p className="text-text-secondary">Chưa có giao dịch nào</p>
+              <p className="text-ink-secondary">Chưa có giao dịch nào</p>
             </Card>
           ) : (
             movements.map((m) => (
@@ -398,9 +398,9 @@ export default function SellerInventoryPage() {
                     <span className="text-sm font-medium">
                       {m.type === "Import" ? `+${m.quantity}` : m.type === "Export" ? `-${m.quantity}` : m.quantity > 0 ? `+${m.quantity}` : `${m.quantity}`}
                     </span>
-                    {m.note && <span className="text-sm text-text-secondary">{m.note}</span>}
+                    {m.note && <span className="text-sm text-ink-secondary">{m.note}</span>}
                   </div>
-                  <span className="text-xs text-text-secondary">{formatDate(m.createdAt)}</span>
+                  <span className="text-xs text-ink-secondary">{formatDate(m.createdAt)}</span>
                 </div>
               </Card>
             ))
@@ -409,7 +409,7 @@ export default function SellerInventoryPage() {
             <div className="flex justify-center gap-2 pt-4">
               <Button variant="outline" size="sm" disabled={movementPage <= 1}
                 onClick={() => setMovementPage(movementPage - 1)}>Trước</Button>
-              <span className="flex items-center text-sm text-text-secondary">
+              <span className="flex items-center text-sm text-ink-secondary">
                 Trang {movementPage}/{Math.ceil(movementTotal / 20)}
               </span>
               <Button variant="outline" size="sm" disabled={movementPage >= Math.ceil(movementTotal / 20)}

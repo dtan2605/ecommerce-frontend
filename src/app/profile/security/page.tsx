@@ -45,19 +45,19 @@ export default function SecurityPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-text-primary mb-6">Tài khoản của tôi</h1>
+      <h1 className="text-2xl font-bold text-ink-primary mb-6">Tài khoản của tôi</h1>
 
       <div className="grid md:grid-cols-[240px_1fr] gap-8">
         <ProfileSidebar />
 
         <Card className="p-6">
-          <h2 className="text-lg font-semibold text-text-primary mb-6">Bảo mật</h2>
+          <h2 className="text-lg font-semibold text-ink-primary mb-6">Bảo mật</h2>
 
           <div className="max-w-md space-y-6">
             <div className="flex items-center justify-between p-4 bg-surface-50 rounded-lg">
               <div>
-                <p className="text-sm font-medium text-text-primary">Email</p>
-                <p className="text-sm text-text-secondary">{user.email}</p>
+                <p className="text-sm font-medium text-ink-primary">Email</p>
+                <p className="text-sm text-ink-secondary">{user.email}</p>
               </div>
               <span className={`px-2 py-1 text-xs font-medium rounded-full ${user.emailVerified ? "bg-green-50 text-success" : "bg-yellow-50 text-warning"}`}>
                 {user.emailVerified ? "Đã xác thực" : "Chưa xác thực"}
@@ -65,7 +65,7 @@ export default function SecurityPage() {
             </div>
 
             <div className="border-t border-gray-100 pt-6">
-              <h3 className="text-base font-medium text-text-primary mb-4">Đổi mật khẩu</h3>
+              <h3 className="text-base font-medium text-ink-primary mb-4">Đổi mật khẩu</h3>
               <form onSubmit={handleChangePassword} className="space-y-4">
                 <Input label="Mật khẩu hiện tại" type="password" value={form.currentPassword}
                   onChange={(e) => setForm({ ...form, currentPassword: e.target.value })} required />

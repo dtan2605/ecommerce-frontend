@@ -47,16 +47,16 @@ function SuccessContent() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
         </svg>
       </div>
-      <h1 className="text-2xl font-bold text-text-primary mb-2">Thanh toán thành công!</h1>
-      <p className="text-text-secondary mb-8">
+      <h1 className="text-2xl font-bold text-ink-primary mb-2">Thanh toán thành công!</h1>
+      <p className="text-ink-secondary mb-8">
         Cảm ơn bạn đã đặt hàng. Đơn hàng của bạn đang được xử lý.
       </p>
       {orderCode && (
-        <p className="text-sm text-text-secondary mb-6">
-          Mã giao dịch: <span className="font-medium text-text-primary">{orderCode}</span>
+        <p className="text-sm text-ink-secondary mb-6">
+          Mã giao dịch: <span className="font-medium text-ink-primary">{orderCode}</span>
         </p>
       )}
-      <p className="text-sm text-text-secondary mb-8">
+      <p className="text-sm text-ink-secondary mb-8">
         Tự động chuyển đến trang đơn hàng sau {countdown} giây...
       </p>
       <Link href="/orders"

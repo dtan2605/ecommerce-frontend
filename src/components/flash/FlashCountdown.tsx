@@ -5,6 +5,8 @@ import { useState, useEffect } from "react";
 interface FlashCountdownProps {
   endAt: string;
   size?: "sm" | "md";
+  /** Inline compact variant for white backgrounds (default) or light-on-accent. */
+  tone?: "default" | "onAccent";
 }
 
 function pad(n: number) {
@@ -22,21 +24,7 @@ function diffParts(target: Date) {
   };
 }
 
-function Block({ value, label, size }: { value: number; label: string; size: "sm" | "md" }) {
-  const cls = size === "md"
-    ? "min-w-12 h-12 text-xl"
-    : "min-w-8 h-8 text-sm";
-  return (
-    <div className="flex flex-col items-center gap-0.5">
-      <div className={`${cls} bg-primary text-white rounded-lg flex items-center justify-center font-bold px-1`}>
-        {pad(value)}
-      </div>
-      <span className="text-[10px] text-text-secondary">{label}</span>
-    </div>
-  );
-}
-
-export function FlashCountdown({ endAt, size = "md" }: FlashCountdownProps) {
+export function FlashCountdown({ endAt, size = "md", tone = "default" }: FlashCountdownProps) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -45,22 +33,44 @@ export function FlashCountdown({ endAt, size = "md" }: FlashCountdownProps) {
   }, []);
 
   const d = diffParts(new Date(endAt));
-  const ended = Date.now() >= new Date(endAt).getTime();
+  const ended = now >= new Date(endAt).getTime();
 
   if (ended) {
     return (
-      <span className={`${size === "md" ? "text-lg" : "text-sm"} font-bold text-red-500`}>
+      <span className={`${size === "md" ? "text-sm" : "text-xs"} font-semibold text-red-600`}>
         Đã kết thúc
       </span>
     );
   }
 
+  const showDays = d.days > 0;
+  const blockSize = size === "md" ? "h-8 min-w-8 px-1.5 text-sm" : "h-6 min-w-6 px-1 text-xs";
+  const blockTone =
+    tone === "onAccent"
+      ? "bg-white/20 text-white"
+      : "bg-zinc-900 text-white";
+
   return (
-    <div className="flex items-end gap-1">
-      <Block value={d.days} label="Ngày" size={size} />
-      <Block value={d.hours} label="Giờ" size={size} />
-      <Block value={d.minutes} label="Phút" size={size} />
-      <Block value={d.seconds} label="Giây" size={size} />
-    </div>
+    <span className="inline-flex items-center gap-0.5 font-mono tabular-nums" aria-label="Thời gian còn lại">
+      {showDays && (
+        <>
+          <span className={`flex items-center justify-center rounded-sm font-semibold ${blockSize} ${blockTone}`}>
+            {d.days}
+          </span>
+          <span className={`px-0.5 text-xs font-semibold ${tone === "onAccent" ? "text-white" : "text-ink-primary"}`}>ngày</span>
+        </>
+      )}
+      <span className={`flex items-center justify-center rounded-sm font-semibold ${blockSize} ${blockTone}`}>
+        {pad(d.hours)}
+      </span>
+      <span className={`px-0.5 text-xs font-semibold ${tone === "onAccent" ? "text-white" : "text-ink-primary"}`}>:</span>
+      <span className={`flex items-center justify-center rounded-sm font-semibold ${blockSize} ${blockTone}`}>
+        {pad(d.minutes)}
+      </span>
+      <span className={`px-0.5 text-xs font-semibold ${tone === "onAccent" ? "text-white" : "text-ink-primary"}`}>:</span>
+      <span className={`flex items-center justify-center rounded-sm font-semibold ${blockSize} ${blockTone}`}>
+        {pad(d.seconds)}
+      </span>
+    </span>
   );
 }

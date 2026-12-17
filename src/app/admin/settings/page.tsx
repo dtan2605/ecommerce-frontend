@@ -59,14 +59,14 @@ export default function AdminSettingsPage() {
       {loading ? (
         <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-16 bg-surface-200 rounded-xl animate-pulse" />)}</div>
       ) : settings.length === 0 ? (
-        <Card className="p-12 text-center"><p className="text-text-secondary">Không có cài đặt</p></Card>
+        <Card className="p-12 text-center"><p className="text-ink-secondary">Không có cài đặt</p></Card>
       ) : (
         <div className="space-y-3">
           {settings.map((s) => (
             <Card key={s.key}>
               <div className="space-y-2">
                 <label className="block text-sm font-medium">{s.key}</label>
-                {s.description && <p className="text-xs text-text-secondary">{s.description}</p>}
+                {s.description && <p className="text-xs text-ink-secondary">{s.description}</p>}
                 <Input value={s.value} onChange={(e) => updateValue(s.key, e.target.value)} />
               </div>
             </Card>

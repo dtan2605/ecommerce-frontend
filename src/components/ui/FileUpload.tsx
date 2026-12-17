@@ -34,7 +34,7 @@ export function FileUpload({ value, onChange, accept = "image/*", label }: FileU
 
   return (
     <div className="space-y-1.5">
-      {label && <label className="block text-sm font-medium text-text-primary">{label}</label>}
+      {label && <label className="block text-sm font-medium text-ink-primary">{label}</label>}
       <div className="flex items-start gap-3">
         {value && (
           <div className="relative w-24 h-24 rounded-lg overflow-hidden border border-gray-200 shrink-0">
@@ -47,7 +47,7 @@ export function FileUpload({ value, onChange, accept = "image/*", label }: FileU
         )}
         <label className={cn(
           "flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 cursor-pointer",
-          "hover:border-primary hover:bg-primary/5 transition-colors text-sm text-text-secondary",
+          "hover:border-primary hover:bg-primary/5 transition-colors text-sm text-ink-secondary",
           uploading && "opacity-50 pointer-events-none"
         )}>
           {uploading ? "Đang tải..." : "Chọn file"}
@@ -91,7 +91,7 @@ export function MultiFileUpload({ values = [], onValuesChange, accept = "image/*
 
   return (
     <div className="space-y-1.5">
-      {label && <label className="block text-sm font-medium text-text-primary">{label}</label>}
+      {label && <label className="block text-sm font-medium text-ink-primary">{label}</label>}
       <div className="flex flex-wrap gap-3">
         {values.map((url, i) => (
           <div key={i} className="relative w-24 h-24 rounded-lg overflow-hidden border border-gray-200">
@@ -108,7 +108,7 @@ export function MultiFileUpload({ values = [], onValuesChange, accept = "image/*
         ))}
         <label className={cn(
           "flex items-center justify-center w-24 h-24 rounded-lg border-2 border-dashed border-gray-300 cursor-pointer",
-          "hover:border-primary hover:bg-primary/5 transition-colors text-sm text-text-secondary",
+          "hover:border-primary hover:bg-primary/5 transition-colors text-sm text-ink-secondary",
           uploading && "opacity-50 pointer-events-none"
         )}>
           {uploading ? "..." : "+"}

@@ -67,15 +67,15 @@ export default function AdminProductsPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-text-primary mb-6">Quản lý duyệt sản phẩm</h1>
+      <h1 className="text-2xl font-bold text-ink-primary mb-6">Quản lý duyệt sản phẩm</h1>
 
       {loading ? (
         <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="skeleton h-20 rounded-xl" />)}</div>
       ) : products.length === 0 ? (
         <Card className="p-12 text-center">
           <div className="text-5xl mb-4">✅</div>
-          <h3 className="text-lg font-medium text-text-primary mb-2">Không có sản phẩm chờ duyệt</h3>
-          <p className="text-sm text-text-secondary">Tất cả sản phẩm đã được xử lý.</p>
+          <h3 className="text-lg font-medium text-ink-primary mb-2">Không có sản phẩm chờ duyệt</h3>
+          <p className="text-sm text-ink-secondary">Tất cả sản phẩm đã được xử lý.</p>
         </Card>
       ) : (
         <div className="space-y-3">
@@ -85,8 +85,8 @@ export default function AdminProductsPage() {
                 <img src={product.thumbnailUrl || "/placeholder.svg"} alt={product.name}
                   className="w-16 h-16 rounded-lg object-cover bg-surface-100 shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-text-primary truncate">{product.name}</h3>
-                  <p className="text-sm text-text-secondary">
+                  <h3 className="font-medium text-ink-primary truncate">{product.name}</h3>
+                  <p className="text-sm text-ink-secondary">
                     {formatPrice(product.minPrice)}
                     {product.maxPrice !== product.minPrice && ` - ${formatPrice(product.maxPrice)}`}
                   </p>

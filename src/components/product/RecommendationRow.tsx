@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ProductCard } from "@/components/product/ProductCard";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { ProductCardSkeleton } from "@/components/ui/Skeleton";
+import { Icon } from "@/components/ui/Icon";
 import type { ProductListItem, RecommendedProduct } from "@/types";
 
 function toProductListItem(r: RecommendedProduct): ProductListItem {
@@ -13,6 +14,8 @@ function toProductListItem(r: RecommendedProduct): ProductListItem {
     thumbnailUrl: r.thumbnailUrl,
     minPrice: r.price,
     maxPrice: r.price,
+    originalPrice: r.originalPrice,
+    soldCount: r.soldCount,
     rating: r.rating,
     reviewCount: r.reviewCount,
   };
@@ -23,16 +26,20 @@ interface RecommendationRowProps {
   products: RecommendedProduct[];
   loading?: boolean;
   viewAllHref?: string;
+  /** Smaller heading used when embedded in another white section. */
+  compact?: boolean;
 }
 
-export function RecommendationRow({ title, products, loading, viewAllHref }: RecommendationRowProps) {
+export function RecommendationRow({ title, products, loading, viewAllHref, compact = false }: RecommendationRowProps) {
   if (loading) {
     return (
-      <section className="max-w-7xl mx-auto px-4 py-8">
-        <Skeleton className="h-6 w-48 mb-4" />
-        <div className="flex gap-3 overflow-x-auto pb-2">
+      <section className={compact ? "" : "container-shop py-4"}>
+        <div className="mb-3 h-5 w-40 animate-pulse rounded bg-surface-200" />
+        <div className="flex gap-2.5 overflow-hidden">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="w-52 shrink-0 h-72 bg-gray-100 animate-pulse rounded-2xl" />
+            <div key={i} className="w-[168px] shrink-0 sm:w-[190px]">
+              <ProductCardSkeleton />
+            </div>
           ))}
         </div>
       </section>
@@ -42,22 +49,29 @@ export function RecommendationRow({ title, products, loading, viewAllHref }: Rec
   if (products.length === 0) return null;
 
   return (
-    <section className="max-w-7xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-text-primary">{title}</h2>
-        {viewAllHref && (
-          <Link href={viewAllHref} className="text-sm text-primary font-medium hover:underline">
-            Xem thêm →
-          </Link>
-        )}
-      </div>
-      <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4 scroll-smooth">
+    <section className={compact ? "" : "container-shop py-4"}>
+      {(title || viewAllHref) && (
+        <div className="mb-3 flex items-end justify-between gap-3">
+          {title ? (
+            <h2 className="text-base font-bold uppercase tracking-tight text-ink-primary">{title}</h2>
+          ) : (
+            <span />
+          )}
+          {viewAllHref && (
+            <Link
+              href={viewAllHref}
+              className="flex shrink-0 items-center gap-0.5 text-xs font-medium text-primary transition-colors hover:text-primary-700"
+            >
+              Xem tất cả
+              <Icon name="chevron-right" className="h-3.5 w-3.5" />
+            </Link>
+          )}
+        </div>
+      )}
+      <div className="shop-scroll -mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-2">
         {products.map((r) => (
-          <div key={r.productId} className="w-44 md:w-48 shrink-0">
-            <ProductCard product={toProductListItem(r)} />
-            <p className="text-[11px] text-text-secondary mt-1.5 line-clamp-1 text-center">
-              {r.reason}
-            </p>
+          <div key={r.productId} className="w-[168px] shrink-0 snap-start sm:w-[190px]">
+            <ProductCard product={toProductListItem(r)} reason={r.reason} />
           </div>
         ))}
       </div>

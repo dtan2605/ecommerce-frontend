@@ -16,28 +16,29 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="space-y-1.5">
         {label && (
-          <label htmlFor={inputId} className="block text-sm font-medium text-text-primary">
+          <label htmlFor={inputId} className="block text-[13px] font-medium text-ink-primary">
             {label}
+            {props.required && <span className="ml-0.5 text-primary">*</span>}
           </label>
         )}
         <input
           ref={ref}
           id={inputId}
           className={cn(
-            "w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-text-primary placeholder-gray-400",
+            "h-10 w-full rounded border bg-white px-3 text-sm text-ink-primary placeholder:text-ink-muted",
             "transition-colors duration-150",
-            "focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary",
+            "focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15",
             error
-              ? "border-red-500 focus:ring-red-500/50 focus:border-red-500"
-              : "border-gray-300 hover:border-gray-400",
-            "disabled:bg-gray-50 disabled:cursor-not-allowed",
+              ? "border-red-400 focus:border-red-500 focus:ring-red-500/15"
+              : "border-surface-300 hover:border-gray-400",
+            "disabled:cursor-not-allowed disabled:bg-surface-100 disabled:text-ink-secondary",
             className
           )}
           {...props}
         />
-        {error && <p className="text-xs text-red-500">{error}</p>}
+        {error && <p className="text-xs text-red-600">{error}</p>}
         {helperText && !error && (
-          <p className="text-xs text-text-secondary">{helperText}</p>
+          <p className="text-xs text-ink-secondary">{helperText}</p>
         )}
       </div>
     );

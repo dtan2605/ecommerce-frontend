@@ -85,7 +85,7 @@ export default function AdminUsersPage() {
       {loading ? (
         <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-16 bg-surface-200 rounded-xl animate-pulse" />)}</div>
       ) : !data || data.items.length === 0 ? (
-        <Card className="p-12 text-center"><p className="text-text-secondary">Không có người dùng</p></Card>
+        <Card className="p-12 text-center"><p className="text-ink-secondary">Không có người dùng</p></Card>
       ) : (
         <div className="space-y-2">
           {data.items.map((u) => (
@@ -97,7 +97,7 @@ export default function AdminUsersPage() {
                   </div>
                   <div className="min-w-0">
                     <p className="font-medium text-sm truncate">{u.name}</p>
-                    <p className="text-xs text-text-secondary truncate">{u.email}</p>
+                    <p className="text-xs text-ink-secondary truncate">{u.email}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -106,7 +106,7 @@ export default function AdminUsersPage() {
                     u.role === "Admin" ? "bg-purple-50 text-purple-600" :
                     u.role === "Seller" ? "bg-blue-50 text-blue-600" :
                     u.role === "Staff" ? "bg-amber-50 text-amber-600" :
-                    "bg-gray-50 text-text-secondary"
+                    "bg-gray-50 text-ink-secondary"
                   )}>{u.role}</span>
                   <TierBadge tier={u.tier} />
                   <span className={cn(
@@ -129,7 +129,7 @@ export default function AdminUsersPage() {
       {data && data.totalPages > 1 && (
         <div className="flex justify-center gap-2 mt-6">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Trước</Button>
-          <span className="flex items-center text-sm text-text-secondary">Trang {page}/{data.totalPages}</span>
+          <span className="flex items-center text-sm text-ink-secondary">Trang {page}/{data.totalPages}</span>
           <Button variant="outline" size="sm" disabled={page >= data.totalPages} onClick={() => setPage(page + 1)}>Sau</Button>
         </div>
       )}

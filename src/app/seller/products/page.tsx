@@ -80,7 +80,7 @@ export default function SellerProductsPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-text-primary">Sản phẩm</h1>
+        <h1 className="text-2xl font-bold text-ink-primary">Sản phẩm</h1>
         <Link href="/seller/products/create">
           <Button>+ Thêm sản phẩm</Button>
         </Link>
@@ -95,7 +95,7 @@ export default function SellerProductsPage() {
             className={`px-4 py-2 text-sm rounded-lg whitespace-nowrap transition-colors ${
               status === tab.value
                 ? "bg-primary text-white"
-                : "text-text-secondary hover:text-text-primary hover:bg-surface-100"
+                : "text-ink-secondary hover:text-ink-primary hover:bg-surface-100"
             }`}
           >
             {tab.label}
@@ -112,8 +112,8 @@ export default function SellerProductsPage() {
       ) : filtered.length === 0 ? (
         <Card className="p-12 text-center">
           <div className="text-5xl mb-4">📦</div>
-          <h3 className="text-lg font-medium text-text-primary mb-2">Chưa có sản phẩm nào</h3>
-          <p className="text-sm text-text-secondary mb-4">Bắt đầu đăng bán sản phẩm đầu tiên của bạn</p>
+          <h3 className="text-lg font-medium text-ink-primary mb-2">Chưa có sản phẩm nào</h3>
+          <p className="text-sm text-ink-secondary mb-4">Bắt đầu đăng bán sản phẩm đầu tiên của bạn</p>
           <Link href="/seller/products/create">
             <Button>Đăng sản phẩm</Button>
           </Link>
@@ -126,8 +126,8 @@ export default function SellerProductsPage() {
                 <img src={product.thumbnailUrl || "/placeholder.svg"} alt={product.name}
                   className="w-16 h-16 rounded-lg object-cover bg-surface-100 shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-text-primary truncate">{product.name}</h3>
-                  <p className="text-sm text-text-secondary">
+                  <h3 className="font-medium text-ink-primary truncate">{product.name}</h3>
+                  <p className="text-sm text-ink-secondary">
                     {formatPrice(product.minPrice)}
                     {product.maxPrice !== product.minPrice && ` - ${formatPrice(product.maxPrice)}`}
                   </p>
@@ -136,7 +136,7 @@ export default function SellerProductsPage() {
                   product.status?.toLowerCase() === "approved" ? "bg-green-50 text-success" :
                   product.status?.toLowerCase() === "pending" ? "bg-yellow-50 text-warning" :
                   product.status?.toLowerCase() === "rejected" ? "bg-red-50 text-red-600" :
-                  "bg-gray-50 text-text-secondary"
+                  "bg-gray-50 text-ink-secondary"
                 }`}>
                   {product.status?.toLowerCase() === "approved" ? "Đã duyệt" :
                    product.status?.toLowerCase() === "pending" ? "Chờ duyệt" :

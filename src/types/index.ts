@@ -92,6 +92,7 @@ export interface Product {
   variants: ProductVariant[];
   minPrice: number;
   maxPrice: number;
+  priceSegment?: PriceSegment;
   rating: number;
   reviewCount: number;
   status: string;
@@ -108,6 +109,9 @@ export interface ProductListItem {
   thumbnailUrl?: string;
   minPrice: number;
   maxPrice: number;
+  /** Optional reference price for showing a discount on cards. */
+  originalPrice?: number;
+  soldCount?: number;
   priceSegment?: PriceSegment;
   rating: number;
   reviewCount: number;
@@ -199,7 +203,7 @@ export const ORDER_STATUS_COLORS: Record<OrderStatus, string> = {
   Delivered: "bg-green-50 text-success",
   Completed: "bg-green-50 text-success",
   Cancelled: "bg-red-50 text-red-600",
-  Refunded: "bg-gray-50 text-text-secondary",
+  Refunded: "bg-gray-50 text-ink-secondary",
   WaitingReview: "bg-purple-50 text-purple-600",
 };
 
@@ -458,6 +462,8 @@ export interface SearchHit {
   slug?: string;
   description?: string;
   categoryName?: string;
+  /** Present when the hit comes from the catalogue fallback. */
+  categorySlug?: string;
   brandName?: string;
   minPrice: number;
   maxPrice: number;

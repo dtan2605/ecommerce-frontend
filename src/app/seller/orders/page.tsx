@@ -98,14 +98,14 @@ export default function SellerOrdersPage() {
   if (!user || user.role !== "seller") {
     return (
       <div className="max-w-6xl mx-auto px-4 py-20 text-center">
-        <p className="text-text-secondary">Bạn không có quyền truy cập trang này</p>
+        <p className="text-ink-secondary">Bạn không có quyền truy cập trang này</p>
       </div>
     );
   }
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-text-primary mb-6">Đơn hàng</h1>
+      <h1 className="text-2xl font-bold text-ink-primary mb-6">Đơn hàng</h1>
 
       <div className="flex gap-1 mb-6 overflow-x-auto pb-1">
         {TABS.map((tab) => (
@@ -116,7 +116,7 @@ export default function SellerOrdersPage() {
               "px-4 py-2 text-sm rounded-lg whitespace-nowrap transition-colors",
               activeTab === tab.value
                 ? "bg-primary text-white"
-                : "bg-surface-100 text-text-secondary hover:bg-surface-200"
+                : "bg-surface-100 text-ink-secondary hover:bg-surface-200"
             )}
           >
             {tab.label}
@@ -132,7 +132,7 @@ export default function SellerOrdersPage() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16">
-          <p className="text-text-secondary">Chưa có đơn hàng nào</p>
+          <p className="text-ink-secondary">Chưa có đơn hàng nào</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -145,7 +145,7 @@ export default function SellerOrdersPage() {
                     {ORDER_STATUS_LABELS[order.status]}
                   </span>
                 </div>
-                <span className="text-xs text-text-secondary">{formatDate(order.createdAt)}</span>
+                <span className="text-xs text-ink-secondary">{formatDate(order.createdAt)}</span>
               </div>
 
               <div className="flex items-center gap-3 overflow-x-auto pb-2">
@@ -160,11 +160,11 @@ export default function SellerOrdersPage() {
 
               <div className="grid md:grid-cols-3 gap-3 text-sm mt-2">
                 <div>
-                  <span className="text-text-secondary">Khách hàng:</span>{" "}
+                  <span className="text-ink-secondary">Khách hàng:</span>{" "}
                   {order.customerName || "N/A"}
                 </div>
                 <div>
-                  <span className="text-text-secondary">Địa chỉ:</span>{" "}
+                  <span className="text-ink-secondary">Địa chỉ:</span>{" "}
                   {truncate(order.shippingAddress, 40)}
                 </div>
                 <div className="font-semibold text-right">{formatPrice(order.totalAmount)}</div>
@@ -189,7 +189,7 @@ export default function SellerOrdersPage() {
                 <div className="mt-3 pt-3 border-t border-gray-100">
                   <div className="grid md:grid-cols-3 gap-2 items-end">
                     <div>
-                      <label className="block text-xs text-text-secondary mb-1">Đơn vị vận chuyển</label>
+                      <label className="block text-xs text-ink-secondary mb-1">Đơn vị vận chuyển</label>
                       <input
                         value={carrierInput[order.id] || ""}
                         onChange={(e) =>
@@ -200,7 +200,7 @@ export default function SellerOrdersPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs text-text-secondary mb-1">Mã vận đơn</label>
+                      <label className="block text-xs text-ink-secondary mb-1">Mã vận đơn</label>
                       <input
                         value={trackingInput[order.id] || ""}
                         onChange={(e) =>
@@ -224,7 +224,7 @@ export default function SellerOrdersPage() {
               {/* Deliver */}
               {order.status === "Shipping" && (
                 <div className="mt-3 pt-3 border-t border-gray-100">
-                  <div className="flex items-center gap-4 text-xs text-text-secondary mb-2">
+                  <div className="flex items-center gap-4 text-xs text-ink-secondary mb-2">
                     {order.trackingNumber && (
                       <span>Mã vận đơn: {order.trackingNumber}</span>
                     )}
@@ -248,7 +248,7 @@ export default function SellerOrdersPage() {
               {/* Waiting review */}
               {order.status === "WaitingReview" && (
                 <div className="mt-3 pt-3 border-t border-gray-100">
-                  <div className="flex items-center gap-4 text-xs text-text-secondary mb-2">
+                  <div className="flex items-center gap-4 text-xs text-ink-secondary mb-2">
                     <span className="text-success">
                       Đã giao thành công{order.paymentMethod === "COD" ? " (đã thu tiền COD)" : ""}
                     </span>

@@ -41,7 +41,7 @@ export function SidebarNav({ items, title, subtitle, header, footer, widthClass 
               href={item.href}
               className={cn(
                 "flex items-center gap-2 px-4 py-2 rounded-lg text-sm whitespace-nowrap transition-colors",
-                active ? "bg-primary text-white" : "bg-surface-100 text-text-secondary hover:bg-surface-200"
+                active ? "bg-primary text-white" : "bg-surface-100 text-ink-secondary hover:bg-surface-200"
               )}
             >
               {item.icon && <span>{item.icon}</span>}
@@ -57,8 +57,8 @@ export function SidebarNav({ items, title, subtitle, header, footer, widthClass 
           {header ?? (
             (title || subtitle) && (
               <div className="px-4 py-3 mb-2">
-                {title && <p className="text-sm font-semibold text-text-primary">{title}</p>}
-                {subtitle && <p className="text-xs text-text-secondary truncate">{subtitle}</p>}
+                {title && <p className="text-sm font-semibold text-ink-primary">{title}</p>}
+                {subtitle && <p className="text-xs text-ink-secondary truncate">{subtitle}</p>}
               </div>
             )
           )}
@@ -72,7 +72,7 @@ export function SidebarNav({ items, title, subtitle, header, footer, widthClass 
                   "flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-colors",
                   active
                     ? "bg-primary-50 text-primary font-medium"
-                    : "text-text-secondary hover:text-text-primary hover:bg-surface-100"
+                    : "text-ink-secondary hover:text-ink-primary hover:bg-surface-100"
                 )}
               >
                 {item.icon && <span>{item.icon}</span>}

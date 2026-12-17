@@ -54,8 +54,8 @@ function ResetPasswordContent() {
       <div className="min-h-[calc(100vh-16rem)] flex items-center justify-center px-4 py-12">
         <Card className="w-full max-w-md p-8 text-center">
           <div className="text-4xl mb-4">❌</div>
-          <h1 className="text-xl font-bold text-text-primary mb-2">Liên kết không hợp lệ</h1>
-          <p className="text-sm text-text-secondary mb-6">
+          <h1 className="text-xl font-bold text-ink-primary mb-2">Liên kết không hợp lệ</h1>
+          <p className="text-sm text-ink-secondary mb-6">
             Vui lòng kiểm tra lại email hoặc yêu cầu đặt lại mật khẩu mới.
           </p>
         </Card>
@@ -67,14 +67,14 @@ function ResetPasswordContent() {
     <div className="min-h-[calc(100vh-16rem)] flex items-center justify-center px-4 py-12">
       <Card className="w-full max-w-md p-8">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-text-primary">Đặt lại mật khẩu</h1>
-          <p className="text-sm text-text-secondary mt-1">Nhập mật khẩu mới của bạn</p>
+          <h1 className="text-2xl font-bold text-ink-primary">Đặt lại mật khẩu</h1>
+          <p className="text-sm text-ink-secondary mt-1">Nhập mật khẩu mới của bạn</p>
         </div>
 
         {done ? (
           <div className="text-center">
             <div className="text-4xl mb-4">✅</div>
-            <p className="text-sm text-text-secondary mb-6">Mật khẩu đã được đặt lại thành công</p>
+            <p className="text-sm text-ink-secondary mb-6">Mật khẩu đã được đặt lại thành công</p>
             <Button onClick={() => router.push("/login")}>Đăng nhập</Button>
           </div>
         ) : (

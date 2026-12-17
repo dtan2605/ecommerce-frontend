@@ -43,7 +43,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
       >
         {title && (
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-            <h2 className="text-lg font-semibold text-text-primary">{title}</h2>
+            <h2 className="text-lg font-semibold text-ink-primary">{title}</h2>
             <button
               onClick={onClose}
               className="p-1 rounded-lg hover:bg-surface-100 transition-colors"

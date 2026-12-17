@@ -1,40 +1,35 @@
 "use client";
 
-import { useState, useEffect, useCallback, Suspense } from "react";
+import { useState, useEffect, useCallback, Suspense, useMemo } from "react";
+import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { searchApi, catalogApi } from "@/lib/api";
+import { fallbackSearch } from "@/lib/catalog-search";
 import { useAuth } from "@/lib/auth-context";
 import { ProductGrid } from "@/components/product/ProductGrid";
-import { Button } from "@/components/ui/Button";
-import { formatPrice } from "@/lib/utils";
-import { SearchBar } from "@/components/search/SearchBar";
+import { SortBar } from "@/components/product/SortBar";
+import { Pagination } from "@/components/ui/Pagination";
+import { Icon } from "@/components/ui/Icon";
+import { ActiveFilters, FilterSidebar, FilterSection, CategoryTree, BrandList, PriceRangeFilter, RatingFilter, FilterOption, FilterCount, MobileFilterSheet, FilterToggleButton } from "@/components/filters/FilterSidebar";
 import { SEGMENTS, visibleSegmentKeys, getSegment, isPriceSegment } from "@/lib/segments";
-import { SegmentBadge } from "@/components/product/SegmentBadge";
-import {
-  FilterSidebar,
-  FilterSection,
-  CategoryTree,
-  BrandList,
-  PriceRangeFilter,
-  RatingFilter,
-  ActiveFilters,
-  MobileFilterSheet,
-  FilterToggleButton,
-} from "@/components/filters/FilterSidebar";
-import type { SearchResult, SearchHit, Category, Brand, PriceSegment } from "@/types";
+import { formatNumber, formatPrice } from "@/lib/utils";
+import type { SearchResult, Category, Brand, PriceSegment, ProductListItem } from "@/types";
 
 const SORT_OPTIONS = [
   { value: "-relevance", label: "Phù hợp nhất" },
   { value: "-createdAt", label: "Mới nhất" },
+  { value: "-soldCount", label: "Bán chạy" },
   { value: "-price", label: "Giá cao → thấp" },
   { value: "+price", label: "Giá thấp → cao" },
   { value: "-rating", label: "Đánh giá cao" },
-  { value: "-soldCount", label: "Bán chạy" },
 ];
+
+/** Flipped once the search API fails, so fallback results stay instant. */
+let searchServiceDown = false;
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-8" />}>
+    <Suspense fallback={<div className="container-shop py-8" />}>
       <SearchContent />
     </Suspense>
   );
@@ -69,10 +64,11 @@ function SearchContent() {
         if (value !== undefined && value !== "") params.set(key, value);
         else params.delete(key);
       });
-      if (updates.page === undefined && !Object.prototype.hasOwnProperty.call(updates, "page")) {
-        params.set("page", "1");
+      if (!Object.prototype.hasOwnProperty.call(updates, "page")) {
+        params.delete("page");
       }
-      router.push(`/search?${params.toString()}`);
+      const qs = params.toString();
+      router.push(qs ? `/search?${qs}` : "/search");
     },
     [router, searchParams]
   );
@@ -81,76 +77,169 @@ function SearchContent() {
     let cancelled = false;
     async function load() {
       setLoading(true);
-      try {
-        const res = await searchApi.search({
-          q: q || undefined,
-          categoryId,
-          brandId,
-          segment,
-          priceFrom,
-          priceTo,
-          rating,
-          sort,
-          page,
-          pageSize: 20,
-        });
-        if (!cancelled) setResult(res);
-      } catch (err) {
-        console.error("Search failed:", err);
+      const params = {
+        q: q || undefined,
+        categoryId,
+        brandId,
+        segment,
+        priceFrom,
+        priceTo,
+        rating,
+        sort,
+        page,
+        pageSize: 20,
+      };
+
+      let res: SearchResult | null = null;
+      if (!searchServiceDown) {
+        try {
+          res = await searchApi.search(params);
+        } catch {
+          // Search service/ES is unavailable (500). Remember it for this
+          // session so every keystroke doesn't wait on a failing request.
+          searchServiceDown = true;
+        }
       }
+      if (!res) {
+        // Fall back to the product catalogue with the same filters so
+        // shoppers still get real results.
+        try {
+          res = await fallbackSearch(params);
+        } catch {
+          res = null;
+        }
+      }
+      if (!cancelled) setResult(res);
+
       try {
-        const cats = await catalogApi.getCategories();
-        if (!cancelled) setCategories(cats);
-      } catch {}
-      try {
-        const brds = await catalogApi.getBrands();
-        if (!cancelled) setBrands(brds);
-      } catch {}
+        const [cats, brds] = await Promise.all([catalogApi.getCategories(), catalogApi.getBrands()]);
+        if (!cancelled) {
+          setCategories(cats);
+          setBrands(brds);
+        }
+      } catch {
+        // filters stay with facet data only
+      }
       if (!cancelled) setLoading(false);
     }
     load();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [q, page, categoryId, brandId, segment, priceFrom, priceTo, rating, sort]);
 
   const facets = result?.meta?.facets;
-  const products: SearchHit[] = result?.data || [];
   const meta = result?.meta;
 
-  const facetCategories: Category[] =
-    facets && facets.categories.length > 0
-      ? facets.categories.map((c) => ({ id: c.key, name: c.label || c.key, slug: c.key, productCount: c.count }))
-      : categories;
-  const facetBrands: Brand[] =
-    facets && facets.brands.length > 0
-      ? facets.brands.map((b) => ({ id: b.key, name: b.label || b.key, slug: b.key, productCount: b.count }))
-      : brands;
+  const categoryCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    facets?.categories?.forEach((c) => map.set(String(c.key), c.count));
+    return map;
+  }, [facets]);
+
+  const brandCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    facets?.brands?.forEach((b) => map.set(String(b.key), b.count));
+    return map;
+  }, [facets]);
+
+  const segmentCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    facets?.segments?.forEach((s) => map.set(String(s.key), s.count));
+    return map;
+  }, [facets]);
+
+  // Prefer facet lists (they only contain categories/brands with matches),
+  // but fall back to the full catalogue tree when the search service gives none.
+  const facetCategories: Category[] = useMemo(() => {
+    if (facets && facets.categories && facets.categories.length > 0) {
+      return facets.categories.map((c) => ({
+        id: String(c.key),
+        name: c.label || String(c.key),
+        slug: String(c.key),
+        productCount: c.count,
+      }));
+    }
+    return categories;
+  }, [facets, categories]);
+
+  const facetBrands: Brand[] = useMemo(() => {
+    if (facets && facets.brands && facets.brands.length > 0) {
+      return facets.brands.map((b) => ({
+        id: String(b.key),
+        name: b.label || String(b.key),
+        slug: String(b.key),
+        productCount: b.count,
+      }));
+    }
+    return brands;
+  }, [facets, brands]);
+
+  const products: ProductListItem[] = useMemo(
+    () =>
+      (result?.data || []).map((h) => ({
+        id: h.productId,
+        name: h.name,
+        slug: h.slug || "",
+        thumbnailUrl: h.thumbnailUrl,
+        category: h.categorySlug ? ({ slug: h.categorySlug } as Category) : undefined,
+        minPrice: h.minPrice,
+        maxPrice: h.maxPrice,
+        priceSegment: h.priceSegment,
+        rating: h.rating,
+        reviewCount: h.reviewCount,
+        soldCount: h.soldCount,
+      })),
+    [result]
+  );
+
+  const segmentKeys = visibleSegmentKeys(user?.tier === "Platinum").filter((key) =>
+    facets && facets.segments && facets.segments.length > 0 ? segmentCounts.has(key) || key === segment : true
+  );
+
+  const categoryName = useMemo(() => {
+    if (!categoryId) return undefined;
+    const match = facetCategories.find((c) => c.id === categoryId);
+    if (match) return match.name;
+    for (const cat of categories) {
+      if (cat.id === categoryId) return cat.name;
+      const child = cat.children?.find((c) => c.id === categoryId);
+      if (child) return child.name;
+    }
+    return undefined;
+  }, [categoryId, facetCategories, categories]);
+
+  const brandName = useMemo(() => {
+    if (!brandId) return undefined;
+    return facetBrands.find((b) => b.id === brandId)?.name || brands.find((b) => b.id === brandId)?.name;
+  }, [brandId, facetBrands, brands]);
+
+  const activeChips = [
+    ...(categoryId ? [{ key: "categoryId", label: categoryName ? `Danh mục: ${categoryName}` : "Danh mục đã chọn", onClear: () => updateParams({ categoryId: undefined }) }] : []),
+    ...(brandId ? [{ key: "brandId", label: brandName ? `Thương hiệu: ${brandName}` : "Thương hiệu đã chọn", onClear: () => updateParams({ brandId: undefined }) }] : []),
+    ...(segment ? [{ key: "segment", label: `Khu vực: ${getSegment(segment)?.label ?? segment}`, onClear: () => updateParams({ segment: undefined }) }] : []),
+    ...(priceFrom !== undefined || priceTo !== undefined
+      ? [{
+          key: "price",
+          label: `Giá: ${priceFrom !== undefined ? formatPrice(priceFrom) : "0 ₫"} – ${priceTo !== undefined ? formatPrice(priceTo) : "Không giới hạn"}`,
+          onClear: () => updateParams({ priceFrom: undefined, priceTo: undefined }),
+        }]
+      : []),
+    ...(rating ? [{ key: "rating", label: `Từ ${rating} sao`, onClear: () => updateParams({ rating: undefined }) }] : []),
+  ];
+
+  const clearAll = () =>
+    updateParams({
+      categoryId: undefined,
+      brandId: undefined,
+      segment: undefined,
+      priceFrom: undefined,
+      priceTo: undefined,
+      rating: undefined,
+    });
 
   const filterSections = (
     <>
-      <FilterSection title="Khu vực mua sắm">
-        <div className="flex flex-col gap-1">
-          {visibleSegmentKeys(user?.tier === "Platinum").map((key) => {
-            const s = SEGMENTS[key];
-            const active = segment === key;
-            const count = facets?.segments?.find((f) => f.key === key)?.count;
-            return (
-              <button
-                key={key}
-                onClick={() => updateParams({ segment: active ? undefined : key })}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm border transition-colors text-left ${
-                  active
-                    ? `${s.accentBg} ${s.border} font-semibold ${s.accentText}`
-                    : "border-transparent hover:bg-surface-100 text-text-secondary"
-                }`}
-              >
-                <span>{s.icon}</span>
-                <span>{s.label}</span>
-                {count !== undefined && <span className="text-xs text-text-secondary ml-auto">{count}</span>}
-              </button>
-            );
-          })}
-        </div>
-      </FilterSection>
       <FilterSection title="Danh mục">
         <CategoryTree
           categories={facetCategories}
@@ -164,150 +253,146 @@ function SearchContent() {
       <FilterSection title="Khoảng giá">
         <PriceRangeFilter
           ranges={facets?.priceRanges}
-          from={priceFrom !== undefined ? String(priceFrom) : undefined}
-          to={priceTo !== undefined ? String(priceTo) : undefined}
+          from={priceFrom !== undefined && !Number.isNaN(priceFrom) ? String(priceFrom) : undefined}
+          to={priceTo !== undefined && !Number.isNaN(priceTo) ? String(priceTo) : undefined}
           onSelect={(from, to) => updateParams({ priceFrom: from, priceTo: to })}
         />
       </FilterSection>
       <FilterSection title="Đánh giá">
-        <RatingFilter ratings={facets?.ratings} selected={rating} onSelect={(r) => updateParams({ rating: r !== undefined ? String(r) : undefined })} />
+        <RatingFilter
+          ratings={facets?.ratings}
+          selected={rating}
+          onSelect={(r) => updateParams({ rating: r !== undefined ? String(r) : undefined })}
+        />
       </FilterSection>
-      <ActiveFilters
-        chips={[
-          ...(categoryId ? [{ key: "categoryId", label: "Danh mục đã chọn" }] : []),
-          ...(brandId ? [{ key: "brandId", label: "Thương hiệu đã chọn" }] : []),
-          ...(segment ? [{ key: "segment", label: `Khu vực: ${getSegment(segment)?.label ?? segment}` }] : []),
-          ...(priceFrom || priceTo ? [{ key: "price", label: `Giá: ${priceFrom ? formatPrice(priceFrom) : "0"} - ${priceTo ? formatPrice(priceTo) : "∞"}` }] : []),
-          ...(rating ? [{ key: "rating", label: `★ ${rating}+` }] : []),
-        ]}
-        onClearAll={() => updateParams({ categoryId: undefined, brandId: undefined, segment: undefined, priceFrom: undefined, priceTo: undefined, rating: undefined })}
-      />
+      {segmentKeys.length > 0 && (
+        <FilterSection title="Khu vực mua sắm">
+          <div className="-mx-1">
+            {segmentKeys.map((key) => {
+              const s = SEGMENTS[key];
+              const count = facets?.segments?.length ? segmentCounts.get(key) : undefined;
+              return (
+                <FilterOption key={key} active={segment === key} onClick={() => updateParams({ segment: segment === key ? undefined : key })}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Icon name={s.iconName} className="h-3.5 w-3.5" />
+                    <span>{s.label}</span>
+                    <FilterCount count={count} />
+                  </span>
+                </FilterOption>
+              );
+            })}
+          </div>
+        </FilterSection>
+      )}
     </>
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      {/* Search + Filters bar */}
-      <div className="flex items-center gap-4 mb-6">
-        <div className="flex-1">
-          <SearchBar initialValue={q} placeholder="Tìm kiếm sản phẩm..." />
-        </div>
-        <FilterToggleButton onClick={() => setMobileFilterOpen(true)} />
-      </div>
-      <div className="mb-4">
-        <h1 className="text-2xl font-bold text-text-primary">
-          {q ? `Kết quả tìm kiếm cho "${q}"` : "Tất cả sản phẩm"}
+    <div className="container-shop py-4">
+      {/* Breadcrumb */}
+      <nav className="mb-2.5 flex items-center gap-1.5 text-xs text-ink-secondary" aria-label="Breadcrumb">
+        <Link href="/" className="transition-colors hover:text-primary">
+          Trang chủ
+        </Link>
+        <Icon name="chevron-right" className="h-3 w-3 text-ink-muted" />
+        <span className="truncate text-ink-primary">
+          {q ? `Tìm kiếm “${q}”` : "Tất cả sản phẩm"}
+        </span>
+      </nav>
+
+      {/* Title bar */}
+      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-2 rounded bg-white px-4 py-3 shadow-card">
+        <h1 className="text-sm font-semibold text-ink-primary sm:text-base">
+          {q ? (
+            <>
+              Kết quả tìm kiếm cho <span className="text-primary">“{q}”</span>
+            </>
+          ) : (
+            "Tất cả sản phẩm"
+          )}
         </h1>
         {meta && (
-          <p className="text-sm text-text-secondary mt-1">
-            {meta.totalCount} sản phẩm tìm thấy
-          </p>
+          <span className="text-xs text-ink-secondary sm:text-sm">
+            · {formatNumber(meta.totalCount)} sản phẩm
+          </span>
         )}
+        <div className="ml-auto">
+          <FilterToggleButton onClick={() => setMobileFilterOpen(true)} />
+        </div>
       </div>
 
-      <div className="flex gap-8">
+      <div className="flex items-start gap-3">
         <FilterSidebar>{filterSections}</FilterSidebar>
 
         <MobileFilterSheet open={mobileFilterOpen} onClose={() => setMobileFilterOpen(false)}>
           {filterSections}
         </MobileFilterSheet>
 
-        {/* Main content */}
-        <div className="flex-1 min-w-0">
-          {/* Sort bar */}
-          <div className="flex items-center justify-between mb-4">
-            <p className="text-sm text-text-secondary">
-              {meta ? `${meta.totalCount} sản phẩm` : loading ? "Đang tải..." : "0 sản phẩm"}
-            </p>
-            <select
-              value={sort}
-              onChange={(e) => updateParams({ sort: e.target.value })}
-              className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
-          </div>
+        <div className="min-w-0 flex-1">
+          <ActiveFilters chips={activeChips} onClearAll={clearAll} />
 
-          {/* Results */}
+          <SortBar
+            options={SORT_OPTIONS}
+            value={sort}
+            onChange={(value) => updateParams({ sort: value })}
+            summary={meta ? `${formatNumber(meta.totalCount)} sản phẩm` : undefined}
+          />
+
           {loading ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {Array.from({ length: 10 }).map((_, i) => (
-                <div key={i} className="animate-pulse">
-                  <div className="aspect-square bg-surface-100 rounded-lg mb-3" />
-                  <div className="h-4 bg-surface-100 rounded w-3/4 mb-2" />
-                  <div className="h-3 bg-surface-100 rounded w-1/2" />
+                <div key={i} className="overflow-hidden rounded bg-white shadow-card">
+                  <div className="skeleton aspect-square rounded-none" />
+                  <div className="space-y-2 p-2.5">
+                    <div className="skeleton h-3.5 w-full" />
+                    <div className="skeleton h-3.5 w-2/3" />
+                    <div className="skeleton h-4 w-1/2" />
+                  </div>
                 </div>
               ))}
             </div>
           ) : products.length > 0 ? (
-            <ProductGrid products={products.map((h) => ({
-              id: h.productId,
-              name: h.name,
-              slug: h.slug || "",
-              thumbnailUrl: h.thumbnailUrl,
-              minPrice: h.minPrice,
-              maxPrice: h.maxPrice,
-              priceSegment: h.priceSegment,
-              rating: h.rating,
-              reviewCount: h.reviewCount,
-            }))} />
+            <ProductGrid products={products} />
           ) : (
-            <div className="text-center py-16">
-              <div className="text-5xl mb-4">🔍</div>
-              <h3 className="text-lg font-medium text-text-primary mb-2">Không tìm thấy sản phẩm</h3>
-              <p className="text-sm text-text-secondary">
-                {q ? `Thử thay đổi từ khóa "${q}" hoặc bộ lọc` : "Thử thay đổi bộ lọc"}
+            <div className="flex flex-col items-center justify-center rounded bg-white px-4 py-16 text-center shadow-card">
+              <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface-100 text-ink-muted">
+                <Icon name="search" className="h-7 w-7" />
+              </span>
+              <h3 className="text-base font-semibold text-ink-primary">Không tìm thấy sản phẩm phù hợp</h3>
+              <p className="mt-1 max-w-md text-sm text-ink-secondary">
+                {q
+                  ? `Không có kết quả cho “${q}” với bộ lọc hiện tại. Hãy thử từ khóa ngắn hơn hoặc bỏ một vài bộ lọc.`
+                  : "Hãy thử bỏ bớt bộ lọc để xem thêm sản phẩm."}
               </p>
+              {(activeChips.length > 0 || q) && (
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  {activeChips.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearAll}
+                      className="inline-flex h-9 items-center rounded-sm border border-primary px-4 text-sm font-medium text-primary transition-colors hover:bg-primary-50"
+                    >
+                      Xóa bộ lọc
+                    </button>
+                  )}
+                  <Link
+                    href="/products"
+                    className="inline-flex h-9 items-center rounded-sm bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-600"
+                  >
+                    Xem tất cả sản phẩm
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 
-          {/* Pagination */}
-          {meta && meta.totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 mt-8">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => updateParams({ page: String(page - 1) })}
-              >
-                Trước
-              </Button>
-              {Array.from({ length: Math.min(meta.totalPages, 5) }).map((_, i) => {
-                let p: number;
-                if (meta.totalPages <= 5) {
-                  p = i + 1;
-                } else if (page <= 3) {
-                  p = i + 1;
-                } else if (page >= meta.totalPages - 2) {
-                  p = meta.totalPages - 4 + i;
-                } else {
-                  p = page - 2 + i;
-                }
-                return (
-                  <button
-                    key={p}
-                    onClick={() => updateParams({ page: String(p) })}
-                    className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
-                      p === page
-                        ? "bg-primary text-white"
-                        : "text-text-secondary hover:bg-surface-100"
-                    }`}
-                  >
-                    {p}
-                  </button>
-                );
-              })}
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page >= meta.totalPages}
-                onClick={() => updateParams({ page: String(page + 1) })}
-              >
-                Sau
-              </Button>
-            </div>
+          {meta && (
+            <Pagination
+              className="mt-5"
+              page={meta.page}
+              totalPages={meta.totalPages}
+              onChange={(next) => updateParams({ page: String(next) })}
+            />
           )}
         </div>
       </div>

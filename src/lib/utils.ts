@@ -23,6 +23,25 @@ export function formatDateTime(date: string | Date): string {
   }).format(new Date(date));
 }
 
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat("vi-VN").format(value);
+}
+
+/** Compact sold count, e.g. 1250 -> "1,3k" (Shopee-style "Đã bán 1,3k"). */
+export function formatCompact(value: number): string {
+  if (!Number.isFinite(value) || value <= 0) return "0";
+  if (value < 1000) return String(Math.round(value));
+  const thousands = value / 1000;
+  const rounded = thousands >= 100 ? Math.round(thousands) : Math.round(thousands * 10) / 10;
+  return `${String(rounded).replace(".", ",")}k`;
+}
+
+/** Percentage saved between an original and a current price, or 0 when invalid. */
+export function discountPercent(originalPrice?: number, currentPrice?: number): number {
+  if (!originalPrice || !currentPrice || originalPrice <= currentPrice) return 0;
+  return Math.round(((originalPrice - currentPrice) / originalPrice) * 100);
+}
+
 export function relativeTime(date: string | Date): string {
   const now = Date.now();
   const diff = now - new Date(date).getTime();

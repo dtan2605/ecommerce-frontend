@@ -73,7 +73,7 @@ export default function AdminOrdersPage() {
       {loading ? (
         <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-16 bg-surface-200 rounded-xl animate-pulse" />)}</div>
       ) : !data || data.orders.length === 0 ? (
-        <Card className="p-12 text-center"><p className="text-text-secondary">Không có đơn hàng</p></Card>
+        <Card className="p-12 text-center"><p className="text-ink-secondary">Không có đơn hàng</p></Card>
       ) : (
         <div className="space-y-2">
           {data.orders.map((o) => (
@@ -82,7 +82,7 @@ export default function AdminOrdersPage() {
               <div className="flex items-center justify-between">
                 <div className="min-w-0">
                   <p className="font-medium text-sm">{o.orderCode}</p>
-                  <p className="text-xs text-text-secondary">{o.customerName} - {formatDate(o.createdAt)}</p>
+                  <p className="text-xs text-ink-secondary">{o.customerName} - {formatDate(o.createdAt)}</p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
                   <span className={cn("text-xs px-2 py-0.5 rounded-full font-medium", o.status === "Completed" || o.status === "Delivered" || o.status === "WaitingReview" ? "bg-green-50 text-success" : o.status === "Cancelled" || o.status === "Refunded" ? "bg-red-50 text-red-600" : "bg-yellow-50 text-warning")}>
@@ -100,7 +100,7 @@ export default function AdminOrdersPage() {
       {data && data.totalCount > 20 && (
         <div className="flex justify-center gap-2 mt-6">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Trước</Button>
-          <span className="flex items-center text-sm text-text-secondary">Trang {page}/{Math.ceil(data.totalCount / 20)}</span>
+          <span className="flex items-center text-sm text-ink-secondary">Trang {page}/{Math.ceil(data.totalCount / 20)}</span>
           <Button variant="outline" size="sm" disabled={page >= Math.ceil(data.totalCount / 20)} onClick={() => setPage(page + 1)}>Sau</Button>
         </div>
       )}
@@ -109,12 +109,12 @@ export default function AdminOrdersPage() {
         {detail && (
           <div className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-3">
-              <div><span className="text-text-secondary">Khách hàng:</span> <span className="font-medium">{detail.customerName}</span></div>
-              <div><span className="text-text-secondary">SĐT:</span> <span>{detail.customerPhone}</span></div>
-              <div><span className="text-text-secondary">Địa chỉ:</span> <span>{detail.shippingAddress}</span></div>
-              <div><span className="text-text-secondary">Trạng thái:</span> <span>{detail.status}</span></div>
-              <div><span className="text-text-secondary">Tổng tiền:</span> <span className="font-bold">{formatPrice(detail.totalAmount)}</span></div>
-              <div><span className="text-text-secondary">Phương thức:</span> <span>{detail.paymentMethod}</span></div>
+              <div><span className="text-ink-secondary">Khách hàng:</span> <span className="font-medium">{detail.customerName}</span></div>
+              <div><span className="text-ink-secondary">SĐT:</span> <span>{detail.customerPhone}</span></div>
+              <div><span className="text-ink-secondary">Địa chỉ:</span> <span>{detail.shippingAddress}</span></div>
+              <div><span className="text-ink-secondary">Trạng thái:</span> <span>{detail.status}</span></div>
+              <div><span className="text-ink-secondary">Tổng tiền:</span> <span className="font-bold">{formatPrice(detail.totalAmount)}</span></div>
+              <div><span className="text-ink-secondary">Phương thức:</span> <span>{detail.paymentMethod}</span></div>
             </div>
             {detail.items.length > 0 && (
               <div>

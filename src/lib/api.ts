@@ -358,10 +358,11 @@ export const cartApi = {
     sellerId?: string;
   }) => {
     const sid = getSessionId();
-    return request<AddToCartResult>("/api/v1/cart/items", {
+    // The cart service keys guest carts by the sessionId query parameter;
+    // omitting it silently creates an orphaned cart.
+    return request<AddToCartResult>(`/api/v1/cart/items?sessionId=${encodeURIComponent(sid)}`, {
       method: "POST",
       body: JSON.stringify(data),
-      headers: {} as Record<string, string>,
     });
   },
 

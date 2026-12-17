@@ -47,15 +47,15 @@ function VerifyEmailContent() {
         {status === "verifying" && (
           <>
             <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mx-auto mb-4" />
-            <h1 className="text-xl font-bold text-text-primary">Đang xác thực...</h1>
+            <h1 className="text-xl font-bold text-ink-primary">Đang xác thực...</h1>
           </>
         )}
 
         {status === "success" && (
           <>
             <div className="text-4xl mb-4">✅</div>
-            <h1 className="text-xl font-bold text-text-primary mb-2">{message}</h1>
-            <p className="text-sm text-text-secondary mb-6">
+            <h1 className="text-xl font-bold text-ink-primary mb-2">{message}</h1>
+            <p className="text-sm text-ink-secondary mb-6">
               Tài khoản của bạn đã được kích hoạt.
             </p>
             <Button onClick={() => router.push("/login")}>Đăng nhập ngay</Button>
@@ -65,8 +65,8 @@ function VerifyEmailContent() {
         {status === "error" && (
           <>
             <div className="text-4xl mb-4">❌</div>
-            <h1 className="text-xl font-bold text-text-primary mb-2">{message}</h1>
-            <p className="text-sm text-text-secondary mb-6">
+            <h1 className="text-xl font-bold text-ink-primary mb-2">{message}</h1>
+            <p className="text-sm text-ink-secondary mb-6">
               Liên kết có thể đã hết hạn hoặc không hợp lệ.
             </p>
             <Button variant="outline" onClick={() => router.push("/login")}>

@@ -52,17 +52,17 @@ export default function AdminAuditLogsPage() {
       {loading ? (
         <div className="space-y-2">{[1, 2, 3].map((i) => <div key={i} className="h-12 bg-surface-200 rounded-xl animate-pulse" />)}</div>
       ) : !data || data.items.length === 0 ? (
-        <Card className="p-12 text-center"><p className="text-text-secondary">Không có audit logs</p></Card>
+        <Card className="p-12 text-center"><p className="text-ink-secondary">Không có audit logs</p></Card>
       ) : (
         <div className="space-y-1">
           {data.items.map((log) => (
             <Card key={log.id}>
               <div className="flex items-center gap-3 text-sm">
                 <span className="text-xs font-mono bg-surface-100 px-2 py-0.5 rounded">{log.action}</span>
-                <span className="text-text-secondary">{log.entityType}</span>
-                <span className="text-text-secondary truncate">{log.entityId?.slice(0, 8)}...</span>
-                <span className="text-text-secondary ml-auto">{log.performedBy}</span>
-                <span className="text-text-secondary text-xs">{formatDate(log.createdAt)}</span>
+                <span className="text-ink-secondary">{log.entityType}</span>
+                <span className="text-ink-secondary truncate">{log.entityId?.slice(0, 8)}...</span>
+                <span className="text-ink-secondary ml-auto">{log.performedBy}</span>
+                <span className="text-ink-secondary text-xs">{formatDate(log.createdAt)}</span>
               </div>
             </Card>
           ))}
@@ -72,7 +72,7 @@ export default function AdminAuditLogsPage() {
       {data && data.totalPages > 1 && (
         <div className="flex justify-center gap-2 mt-6">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Trước</Button>
-          <span className="flex items-center text-sm text-text-secondary">Trang {page}/{data.totalPages}</span>
+          <span className="flex items-center text-sm text-ink-secondary">Trang {page}/{data.totalPages}</span>
           <Button variant="outline" size="sm" disabled={page >= data.totalPages} onClick={() => setPage(page + 1)}>Sau</Button>
         </div>
       )}
